@@ -651,6 +651,124 @@ def plain_section(widgets, pad=(60, 90), bg=None):
     return s
 
 
+# ---------- таблицы: секция с блоками по записям (глава 15 справочника) ----------
+# Подключение хранится в data.cells секции SectionElements: query.from = ID таблицы, variable = имя переменной,
+# cells.cont.sources[0] = шаблон блока (WidgetElement), который повторяется по записям таблицы.
+# ID таблицы и ключи колонок видны в редакторе: «Настройки блоков» → «Данные» → «Подключение к таблице»
+# → вкладка «Переменная: table» (предпросмотр: table.current.<ключ>), ID — в экспорте секции (cells.query.from).
+
+
+def tvar(field, table_id, target="string"):
+    """Узел AST «переменная из таблицы» для текста: значение колонки field текущей записи."""
+    return {"type": "Variable", "variable": {"target": target, "source": "variable-table",
+                                             "source_id": table_id, "id": field}}
+
+
+def bound_text(parts, table_id, tag="p", size=None, color_hex=None, **kw):
+    """WidgetText с подстановкой полей таблицы. parts — список: строка = обычный текст,
+    ("поле",) или {"field": "поле"} = значение колонки. Пример: [("price_item",), " ₽"]."""
+    w = text("x", tag, size=size, **kw)
+    nodes = []
+    for p in parts:
+        if isinstance(p, str):
+            nodes.append({"type": "Code", "code": p})
+        else:
+            field = p["field"] if isinstance(p, dict) else p[0]
+            nodes.append(tvar(field, table_id))
+    w["data"]["text"]["html"]["children"] = nodes
+    if color_hex:
+        for bp in ("lg", "md", "sm", "xs"):
+            w["data"]["text"][bp]["color"] = dict(color(color_hex), source="self", inherit=False, opacity=1)
+    return w
+
+
+def bound_image(table_id, field, fallback="https://images.unsplash.com/photo-1523275335684-37898b6baf30",
+                size=(900, 900), **kw):
+    """WidgetImage, картинка которого берётся из колонки field текущей записи (тип колонки «Картинка»).
+    fallback — что показывать, если в записи нет картинки."""
+    w = image(fallback, size=size, **kw)
+    w["data"]["settings"]["vals"]["src"].update({"source": "variable-table", "source_id": table_id,
+                                                 "variable_id": field})
+    return w
+
+
+# Условия фильтра (cells.query.where.filters[].type) — значения из кода редактора, подписи — из панели «Запрос».
+FILTER_TYPES = {
+    # сравнение текста
+    "Равняется": "is", "Не равняется": "is not", "Содержит": "contains", "Не содержит": "does not contain",
+    "Начинается на": "starts with", "Оканчивается на": "ends with", "Один из вариантов": "in",
+    # сравнение чисел
+    "=": "equal", "!=": "not equal", ">": "higher than", "<": "lower than",
+    ">=": "higher than or equal", "<=": "lower than or equal",
+    # остальное
+    "Пустое": "is empty", "Не пустое": "is not empty", "Формула": "formula",
+}
+
+
+def url_param(name, fallback=""):
+    """Значение из адресной строки (?name=…) — «Источник данных: Адресная строка»."""
+    return {"type": "Variable", "variable": {"target": "string", "source": "get-parameter", "id": name,
+                                             "fallback": fallback}}
+
+
+def tfilter(field, cond, value=""):
+    """Фильтр запроса к таблице. cond — подпись из панели («Содержит», «<=» …) или значение (contains, …).
+    value — строка, число или url_param('имя') (значение из адресной строки)."""
+    t = FILTER_TYPES.get(cond, cond)
+    if t not in FILTER_TYPES.values():
+        raise ValueError(f"неизвестное условие «{cond}», есть: {', '.join(FILTER_TYPES)}")
+    node = value if isinstance(value, dict) else {"type": "Code", "code": str(value)}
+    return {"field": field, "type": t, "value": {"datamix": {"ast": V}, "children": [node]}, "formula": ""}
+
+
+def torder(field, desc=False):
+    """Сортировка запроса: по колонке field, по возрастанию или по убыванию [формат элемента проверен импортом]."""
+    return {"field": field, "type": "desc" if desc else "asc", "formula": ""}
+
+
+def blocks_section(block_widgets, table_id=None, title=None, subtitle=None, cols=(3, None, 2, 1),
+                   card_bg=None, card_radius=12, card_pad=24, gap=(30, 30), pad=(80, 80), bg=None,
+                   variable="table", empty="Таблица пустая", filters=None, order=None, limit=10, skip=0,
+                   ignore_empty=True, pagination=False, extra=None):
+    """«Секция с блоками» (SectionElements). block_widgets — виджеты одного блока-шаблона
+    (bound_image, bound_text, button…). table_id — подключить таблицу: блок повторится по её записям.
+    cols — колонок на (lg, md, sm, xs), None = как у старшего. gap — (вертикальный, горизонтальный) отступ.
+    filters=[tfilter(...)], order=[torder(...)], limit/skip — «Запрос»; ignore_empty — «Игнорировать фильтры
+    с пустыми значениями» (пустой параметр адресной строки = фильтр не действует); pagination — нумерация страниц
+    (?page=N). extra — виджеты под заголовком секции (например, ссылки-фильтры)."""
+    s = _load("blocks-section.json")["section"]
+    s["uid"] = uid()
+    d = s["data"]
+    st = {"padTop_x_all": pad[0], "padBottom_x_all": pad[1]}
+    if bg:
+        st.update({"bgType": "color", "bgColor": dict(color(bg), source="self", router="color"), "bgColor_Alpha": 1})
+    d["style"]["vals"] = st
+    d["cont1"]["sources"] = [w for w in (title and text(title, "h2", size=44, align="center", size_xs=32),
+                                         subtitle and text(subtitle, "p", size=18, align="center")) if w]
+    v = d["settings"]["vals"]
+    v.update({"cols_x_all": cols[0], "cols_x_md": cols[1], "cols_x_sm": cols[2], "cols_x_xs": cols[3],
+              "cols": cols[0], "vpaddings_x_all": gap[0], "hpaddings_x_all": gap[1], "empty": empty})
+    d["cells"]["variable"] = variable
+    if table_id:
+        d["cells"]["query"] = {"select": "*", "from": table_id,
+                               "where": {"operator": "and", "filters": list(filters or []), "ignore_empty": ignore_empty},
+                               "order": list(order or []), "limit": limit, "skip": skip}
+    else:
+        d["cells"]["query"] = {}
+    v["pagination_enable"] = bool(pagination)
+    if extra:
+        d["cont1"]["sources"] += list(extra)
+    el = d["cells"]["cont"]["sources"][0]
+    el["uid"] = uid()
+    es = {"padTop_x_all": card_pad, "padBottom_x_all": card_pad, "padLeft_x_all": card_pad,
+          "padRight_x_all": card_pad, "borderRadius": card_radius}
+    if card_bg:
+        es.update({"bgType": "color", "bgColor": dict(color(card_bg), source="self"), "bgColor_Alpha": 1})
+    el["data"]["style"]["vals"] = es
+    el["data"]["cont"]["sources"] = list(block_widgets)
+    return s
+
+
 # ---------- проверки ----------
 class LintError(Exception):
     pass

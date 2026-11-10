@@ -1,0 +1,205 @@
+{
+ "_comment": "Секция с блоками (SectionElements) из экспорта пользователя 10.11.2026: cells — подключение к таблице, cells.cont.sources[0] — шаблон блока (WidgetElement), повторяется по записям.",
+ "section": {
+  "uid": "uk8ex92xbe3s8t2j1pqb",
+  "className": "SectionElements",
+  "data": {
+   "datamix": {
+    "nodebg": "4.4",
+    "sectionborders": "4.4",
+    "sectionpaddings": "4.4",
+    "sectionfx": "4.4",
+    "sectionparameters": "4.4",
+    "sectionadaptive": "4.4",
+    "sectioncommon": "4.4",
+    "repeater": "4.4"
+   },
+   "style": {
+    "handlers": "style",
+    "vals": {
+     "padTop_x_all": 60,
+     "padBottom_x_all": 90
+    }
+   },
+   "common": {
+    "handlers": "common",
+    "vals": {
+     "commonColor": {
+      "datamix": {
+       "color": "4.4"
+      },
+      "data": [
+       0,
+       0,
+       0,
+       1
+      ]
+     }
+    }
+   },
+   "settings": {
+    "handlers": "settings",
+    "vals": {
+     "cols_x_all": 2,
+     "cols_x_md": null,
+     "cols_x_sm": null,
+     "cols_x_xs": 1,
+     "stretch": true,
+     "valign": "top",
+     "halign": "center",
+     "vpaddings_x_all": 35,
+     "vpaddings_x_md": null,
+     "vpaddings_x_sm": null,
+     "vpaddings_x_xs": null,
+     "hpaddings_x_all": 30,
+     "hpaddings_x_md": null,
+     "hpaddings_x_sm": null,
+     "hpaddings_x_xs": null,
+     "empty": "Таблица пустая",
+     "empty_reload": false,
+     "empty_reload_timeout": 5000,
+     "pagination_enable": false,
+     "pagination_parameter": "page",
+     "panel_enable": false,
+     "panel_position": "left",
+     "panel_width_x_all": 300,
+     "panel_width_x_md": null,
+     "panel_width_x_sm": null,
+     "panel_width_x_xs": null,
+     "panel_margin_x_all": 20,
+     "panel_margin_x_md": null,
+     "panel_margin_x_sm": null,
+     "panel_margin_x_xs": null,
+     "panel_sm_wrap": true,
+     "panel_xs_wrap": true,
+     "fullsize": false,
+     "cols": 2
+    }
+   },
+   "cont1": {
+    "datamix": {
+     "cont": "4.4"
+    },
+    "sources": []
+   },
+   "cont2": {
+    "datamix": {
+     "cont": "4.4"
+    },
+    "sources": []
+   },
+   "panel": {
+    "datamix": {
+     "cont": "4.4"
+    },
+    "sources": []
+   },
+   "cells": {
+    "cont": {
+     "datamix": {
+      "cont": "4.4"
+     },
+     "sources": [
+      {
+       "uid": "umwalkmp2h9qu0ifuh3s",
+       "className": "WidgetElement",
+       "data": {
+        "datamix": {
+         "nodebg": "4.4",
+         "widgetpaddings": "4.4",
+         "widgetborders": "4.4",
+         "widgetshadow": "4.4",
+         "widgetfx": "4.4",
+         "widgetparameters": "4.4",
+         "widgetadaptive": "4.4"
+        },
+        "style": {
+         "handlers": "style",
+         "vals": {
+          "padTop_x_all": 24,
+          "padBottom_x_all": 24,
+          "padLeft_x_all": 24,
+          "padRight_x_all": 24
+         }
+        },
+        "cont": {
+         "datamix": {
+          "cont": "4.4"
+         },
+         "sources": []
+        },
+        "settings": {
+         "handlers": "settings",
+         "vals": {
+          "role": false,
+          "name": {
+           "datamix": {
+            "ast": "4.4"
+           },
+           "children": [
+            {
+             "type": "Code",
+             "code": "Название товара"
+            }
+           ]
+          },
+          "price": {
+           "datamix": {
+            "ast": "4.4"
+           },
+           "children": [
+            {
+             "type": "Code",
+             "code": "0 руб."
+            }
+           ]
+          },
+          "image": {
+           "datamix": {
+            "img": "4.4"
+           },
+           "legacy_pack": "icons-round-commerce",
+           "file": "//static.creatium.app/nodes/SectionShop/1/aibo.jpg",
+           "size": [
+            650,
+            650
+           ]
+          },
+          "image_ignore": false,
+          "link": false,
+          "link_href": {
+           "datamix": {
+            "ast": "4.4"
+           },
+           "children": [
+            {
+             "type": "Code",
+             "code": "https://"
+            }
+           ]
+          },
+          "link_newtab": false,
+          "link_nofollow": false
+         }
+        }
+       },
+       "redactor": "4.4"
+      }
+     ]
+    },
+    "query": {},
+    "variable": "table",
+    "datamix": {}
+   }
+  },
+  "redactor": "4.4",
+  "variants": [],
+  "multilandings": [],
+  "virtualHeight": {
+   "lg": 1783,
+   "md": 500,
+   "sm": 500,
+   "xs": 500
+  }
+ }
+}
