@@ -1,0 +1,132 @@
+{
+ "text": {
+  "datamix": {
+   "html": "4.4"
+  },
+  "html": {
+   "datamix": {
+    "ast": "4.4"
+   },
+   "children": [
+    {
+     "type": "Code",
+     "code": "Редактируемый текст"
+    }
+   ]
+  },
+  "tag": "p",
+  "lg": {
+   "color": {
+    "datamix": {
+     "color": "4.4"
+    },
+    "data": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "source": "contrast",
+    "contrast": {
+     "type": "frontcolor"
+    },
+    "inherit": false,
+    "opacity": 1
+   }
+  },
+  "md": {
+   "color": {
+    "datamix": {
+     "color": "4.4"
+    },
+    "data": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "source": "contrast",
+    "contrast": {
+     "type": "frontcolor"
+    },
+    "inherit": false,
+    "opacity": 1
+   }
+  },
+  "sm": {
+   "color": {
+    "datamix": {
+     "color": "4.4"
+    },
+    "data": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "source": "contrast",
+    "contrast": {
+     "type": "frontcolor"
+    },
+    "inherit": false,
+    "opacity": 1
+   }
+  },
+  "xs": {
+   "color": {
+    "datamix": {
+     "color": "4.4"
+    },
+    "data": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "source": "contrast",
+    "contrast": {
+     "type": "frontcolor"
+    },
+    "inherit": false,
+    "opacity": 1
+   }
+  },
+  "tplname": "text"
+ },
+ "icon": {
+  "datamix": {
+   "rawsvgicon": "4.4"
+  },
+  "handlers": "rawsvgicon",
+  "vals": {
+   "src": {
+    "datamix": {
+     "icon": "4.4"
+    },
+    "file": "//static.creatium.io/svg/icons-thin/controls-33.svg",
+    "svg": "<style type=\"text/css\"><![CDATA[ .st0{fill:none;stroke:#231F20;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:10;} ]]></style><polygon class=\"st0\" points=\"30.001,2.421 38.965,20.576 59,23.49 44.499,37.622 47.922,57.579 30.001,48.156 12.076,57.579 15.5,37.622 1,23.49 21.041,20.576 \"/>",
+    "source": "upload"
+   }
+  },
+  "tplname": "icon"
+ },
+ "image": {
+  "datamix": {
+   "rawimage": "4.4"
+  },
+  "handlers": "rawimage",
+  "vals": {
+   "src": {
+    "datamix": {
+     "img": "4.4"
+    },
+    "file": "//i.1.creatium.io/plp/u0.plpstatic.ru/63d3a6c9689d0a310bdb33ba48a9f341/194594eafe8a83db5eb472d202544c73.png",
+    "size": [
+     477,
+     500
+    ]
+   }
+  },
+  "tplname": "image"
+ }
+}
