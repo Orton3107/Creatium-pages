@@ -1,0 +1,3621 @@
+{
+ "_comment": "Заготовки зеро-блоков из экспортов пользователя (samples/zero, 10.11.2026). uid перегенерируются в creatium.py. video/map/glass/group/html_fixed — из встроенных шаблонов редактора (Sources.layers).",
+ "section_zero": {
+  "uid": "ujss7xtmt8e792bespfa",
+  "className": "SectionZero",
+  "data": {
+   "datamix": {
+    "nodebg": "4.4",
+    "sectionborders": "4.4",
+    "sectionfx": "4.4",
+    "sectionparameters": "4.4",
+    "sectionadaptive": "4.4",
+    "sectioncommon": "4.4",
+    "layers": "4.4"
+   },
+   "style": {
+    "handlers": "style",
+    "vals": {}
+   },
+   "common": {
+    "handlers": "common",
+    "vals": {
+     "commonColor": {
+      "datamix": {
+       "color": "4.4"
+      },
+      "data": [
+       0,
+       0,
+       0,
+       1
+      ]
+     }
+    }
+   },
+   "layers": [],
+   "template": {
+    "datamix": {
+     "layer": "4.4"
+    },
+    "name": "Слой",
+    "text": {
+     "datamix": {
+      "html": "4.4"
+     },
+     "html": {
+      "datamix": {
+       "ast": "4.4"
+      },
+      "children": [
+       {
+        "type": "Code",
+        "code": "Редактируемый текст"
+       }
+      ]
+     },
+     "tag": "p",
+     "lg": {
+      "color": {
+       "datamix": {
+        "color": "4.4"
+       },
+       "data": [
+        0,
+        0,
+        0,
+        1
+       ],
+       "source": "contrast",
+       "contrast": {
+        "type": "frontcolor"
+       },
+       "inherit": false,
+       "opacity": 1
+      }
+     },
+     "md": {
+      "color": {
+       "datamix": {
+        "color": "4.4"
+       },
+       "data": [
+        0,
+        0,
+        0,
+        1
+       ],
+       "source": "contrast",
+       "contrast": {
+        "type": "frontcolor"
+       },
+       "inherit": false,
+       "opacity": 1
+      }
+     },
+     "sm": {
+      "color": {
+       "datamix": {
+        "color": "4.4"
+       },
+       "data": [
+        0,
+        0,
+        0,
+        1
+       ],
+       "source": "contrast",
+       "contrast": {
+        "type": "frontcolor"
+       },
+       "inherit": false,
+       "opacity": 1
+      }
+     },
+     "xs": {
+      "color": {
+       "datamix": {
+        "color": "4.4"
+       },
+       "data": [
+        0,
+        0,
+        0,
+        1
+       ],
+       "source": "contrast",
+       "contrast": {
+        "type": "frontcolor"
+       },
+       "inherit": false,
+       "opacity": 1
+      }
+     }
+    }
+   },
+   "grid": {}
+  },
+  "redactor": "4.4",
+  "variants": [],
+  "multilandings": [],
+  "virtualHeight": {
+   "lg": 380,
+   "md": 500,
+   "sm": 500,
+   "xs": 500
+  }
+ },
+ "widget_zero": {
+  "uid": "ujsmkwthzqxbqyce6be",
+  "className": "WidgetZero",
+  "data": {
+   "datamix": {
+    "nodebg": "4.4",
+    "widgetborders": "4.4",
+    "widgetfx": "4.4",
+    "widgetparameters": "4.4",
+    "widgetadaptive": "4.4",
+    "layers": "4.4"
+   },
+   "style": {
+    "handlers": "style",
+    "vals": {}
+   },
+   "layers": [],
+   "template": {
+    "datamix": {
+     "layer": "4.4"
+    },
+    "name": "Слой",
+    "text": {
+     "datamix": {
+      "html": "4.4"
+     },
+     "html": {
+      "datamix": {
+       "ast": "4.4"
+      },
+      "children": [
+       {
+        "type": "Code",
+        "code": "Редактируемый текст"
+       }
+      ]
+     },
+     "tag": "p",
+     "lg": {
+      "color": {
+       "datamix": {
+        "color": "4.4"
+       },
+       "data": [
+        0,
+        0,
+        0,
+        1
+       ],
+       "source": "contrast",
+       "contrast": {
+        "type": "frontcolor"
+       },
+       "inherit": false,
+       "opacity": 1
+      }
+     },
+     "md": {
+      "color": {
+       "datamix": {
+        "color": "4.4"
+       },
+       "data": [
+        0,
+        0,
+        0,
+        1
+       ],
+       "source": "contrast",
+       "contrast": {
+        "type": "frontcolor"
+       },
+       "inherit": false,
+       "opacity": 1
+      }
+     },
+     "sm": {
+      "color": {
+       "datamix": {
+        "color": "4.4"
+       },
+       "data": [
+        0,
+        0,
+        0,
+        1
+       ],
+       "source": "contrast",
+       "contrast": {
+        "type": "frontcolor"
+       },
+       "inherit": false,
+       "opacity": 1
+      }
+     },
+     "xs": {
+      "color": {
+       "datamix": {
+        "color": "4.4"
+       },
+       "data": [
+        0,
+        0,
+        0,
+        1
+       ],
+       "source": "contrast",
+       "contrast": {
+        "type": "frontcolor"
+       },
+       "inherit": false,
+       "opacity": 1
+      }
+     }
+    }
+   },
+   "grid": {
+    "lg": {
+     "override": {
+      "height": true
+     },
+     "height": {
+      "value": 200,
+      "unit": "px"
+     }
+    }
+   }
+  },
+  "redactor": "4.4"
+ },
+ "section_clear": {
+  "uid": "uk8ex6ci0xmf9unvzfp",
+  "className": "SectionClear",
+  "data": {
+   "datamix": {
+    "nodebg": "4.4",
+    "sectionborders": "4.4",
+    "sectionpaddings": "4.4",
+    "sectionfx": "4.4",
+    "sectionparameters": "4.4",
+    "sectionadaptive": "4.4",
+    "sectioncommon": "4.4"
+   },
+   "style": {
+    "handlers": "style",
+    "vals": {
+     "padTop_x_all": 60,
+     "padBottom_x_all": 90
+    }
+   },
+   "common": {
+    "handlers": "common",
+    "vals": {
+     "commonColor": {
+      "datamix": {
+       "color": "4.4"
+      },
+      "data": [
+       0,
+       0,
+       0,
+       1
+      ]
+     }
+    }
+   },
+   "cont": {
+    "datamix": {
+     "cont": "4.4"
+    },
+    "sources": []
+   }
+  },
+  "redactor": "4.4",
+  "variants": [],
+  "multilandings": [],
+  "virtualHeight": {
+   "lg": 350,
+   "md": 500,
+   "sm": 500,
+   "xs": 386
+  }
+ },
+ "layers": {
+  "text": {
+   "datamix": {
+    "layer": "4.4"
+   },
+   "type": "text",
+   "lg": {
+    "axis": {
+     "auto": false,
+     "x": "left",
+     "y": "top",
+     "wide": false
+    },
+    "x": {
+     "value": 83.5,
+     "unit": "px"
+    },
+    "y": {
+     "value": 80,
+     "unit": "px"
+    },
+    "width": {
+     "value": 460,
+     "unit": "px"
+    }
+   },
+   "name": "Заголовок H1",
+   "text": {
+    "datamix": {
+     "html": "4.4"
+    },
+    "html": {
+     "datamix": {
+      "ast": "4.4"
+     },
+     "children": [
+      {
+       "type": "Code",
+       "code": "Заголовок H1"
+      }
+     ]
+    },
+    "tag": "h1",
+    "lg": {
+     "font": "font-header",
+     "size": 64,
+     "intervals": {
+      "leading": 1.2,
+      "tracking": 0
+     },
+     "color": {
+      "datamix": {
+       "color": "4.4"
+      },
+      "data": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "source": "contrast",
+      "contrast": {
+       "type": "frontcolor"
+      },
+      "inherit": false,
+      "opacity": 1
+     }
+    },
+    "md": {
+     "color": {
+      "datamix": {
+       "color": "4.4"
+      },
+      "data": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "source": "contrast",
+      "contrast": {
+       "type": "frontcolor"
+      },
+      "inherit": false,
+      "opacity": 1
+     }
+    },
+    "sm": {
+     "color": {
+      "datamix": {
+       "color": "4.4"
+      },
+      "data": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "source": "contrast",
+      "contrast": {
+       "type": "frontcolor"
+      },
+      "inherit": false,
+      "opacity": 1
+     }
+    },
+    "xs": {
+     "color": {
+      "datamix": {
+       "color": "4.4"
+      },
+      "data": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "source": "contrast",
+      "contrast": {
+       "type": "frontcolor"
+      },
+      "inherit": false,
+      "opacity": 1
+     }
+    }
+   }
+  },
+  "image": {
+   "datamix": {
+    "layer": "4.4"
+   },
+   "type": "node",
+   "lg": {
+    "axis": {
+     "auto": false,
+     "x": "left",
+     "y": "top",
+     "wide": false
+    },
+    "x": {
+     "value": 103.5,
+     "unit": "px"
+    },
+    "y": {
+     "value": 50,
+     "unit": "px"
+    },
+    "width": {
+     "value": 280,
+     "unit": "px"
+    },
+    "height": {
+     "value": 85,
+     "unit": "px"
+    }
+   },
+   "name": "Картинка",
+   "cont": {
+    "datamix": {
+     "cont": "4.4"
+    },
+    "sources": [
+     {
+      "uid": "uk1uq84puor63l5w0z7e",
+      "className": "LayerImage",
+      "data": {
+       "image": {
+        "handlers": "image",
+        "vals": {
+         "src": {
+          "datamix": {
+           "img": "4.4"
+          },
+          "legacy_pack": "nature",
+          "file": "https://img2.creatium.app/disk2/ae/b3/42/2238afb3054a58bde4e514f07cb319acd1/76908bb0_886d_42cf_a4e9_b0e071645493.png",
+          "size": [
+           "1672",
+           "941"
+          ]
+         },
+         "action": "none",
+         "group": {
+          "datamix": {
+           "ast": "4.4"
+          },
+          "children": []
+         },
+         "link": {
+          "datamix": {
+           "ast": "4.4"
+          },
+          "children": []
+         },
+         "newtab": false,
+         "nofollow": false,
+         "alt": {
+          "datamix": {
+           "ast": "4.4"
+          },
+          "children": []
+         },
+         "title": {
+          "datamix": {
+           "ast": "4.4"
+          },
+          "children": []
+         },
+         "color": {
+          "datamix": {
+           "color": "4.4"
+          },
+          "source": "global"
+         },
+         "scale": 1,
+         "decorRadius": 0,
+         "shadowColor": {
+          "data": [
+           0,
+           0,
+           0,
+           1
+          ],
+          "datamix": {
+           "color": "4.4"
+          }
+         },
+         "decorStrokeColor": {
+          "contrast": {
+           "type": "frontcolor"
+          },
+          "datamix": {
+           "color": "4.4"
+          },
+          "source": "contrast"
+         }
+        },
+        "datamix": {
+         "svgicon": "4.4"
+        }
+       }
+      },
+      "redactor": "4.4"
+     }
+    ]
+   },
+   "sizing": {
+    "horizontal": true,
+    "vertical": false,
+    "proportional": true
+   },
+   "text": {
+    "datamix": {
+     "html": "4.4"
+    },
+    "html": {
+     "datamix": {
+      "ast": "4.4"
+     },
+     "children": [
+      {
+       "type": "Code",
+       "code": "Редактируемый текст"
+      }
+     ]
+    },
+    "tag": "p",
+    "lg": {
+     "color": {
+      "datamix": {
+       "color": "4.4"
+      },
+      "data": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "source": "contrast",
+      "contrast": {
+       "type": "frontcolor"
+      },
+      "inherit": false,
+      "opacity": 1
+     }
+    },
+    "md": {
+     "color": {
+      "datamix": {
+       "color": "4.4"
+      },
+      "data": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "source": "contrast",
+      "contrast": {
+       "type": "frontcolor"
+      },
+      "inherit": false,
+      "opacity": 1
+     }
+    },
+    "sm": {
+     "color": {
+      "datamix": {
+       "color": "4.4"
+      },
+      "data": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "source": "contrast",
+      "contrast": {
+       "type": "frontcolor"
+      },
+      "inherit": false,
+      "opacity": 1
+     }
+    },
+    "xs": {
+     "color": {
+      "datamix": {
+       "color": "4.4"
+      },
+      "data": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "source": "contrast",
+      "contrast": {
+       "type": "frontcolor"
+      },
+      "inherit": false,
+      "opacity": 1
+     }
+    }
+   }
+  },
+  "icon": {
+   "datamix": {
+    "layer": "4.4"
+   },
+   "type": "node",
+   "lg": {
+    "axis": {
+     "auto": false,
+     "x": "left",
+     "y": "top",
+     "wide": false
+    },
+    "x": {
+     "value": 123.5,
+     "unit": "px"
+    },
+    "y": {
+     "value": 200,
+     "unit": "px"
+    },
+    "width": {
+     "value": 129.99999407913114,
+     "unit": "px"
+    },
+    "height": {
+     "value": 129.9999993441499,
+     "unit": "px"
+    }
+   },
+   "name": "Иконка",
+   "cont": {
+    "datamix": {
+     "cont": "4.4"
+    },
+    "sources": [
+     {
+      "uid": "uk1uprztd9f953vu8o7o",
+      "className": "LayerImage",
+      "data": {
+       "image": {
+        "handlers": "image",
+        "vals": {
+         "src": {
+          "datamix": {
+           "img": "4.4"
+          },
+          "legacy_color": null,
+          "legacy_pack": "icons-catforce",
+          "file": "//static.creatium.app/img/icons-catforce/14.png",
+          "size": [
+           256,
+           256
+          ]
+         },
+         "action": "none",
+         "group": {
+          "datamix": {
+           "ast": "4.4"
+          },
+          "children": []
+         },
+         "link": {
+          "datamix": {
+           "ast": "4.4"
+          },
+          "children": []
+         },
+         "newtab": false,
+         "nofollow": false,
+         "alt": {
+          "datamix": {
+           "ast": "4.4"
+          },
+          "children": []
+         },
+         "title": {
+          "datamix": {
+           "ast": "4.4"
+          },
+          "children": []
+         },
+         "color": {
+          "datamix": {
+           "color": "4.4"
+          },
+          "source": "global"
+         },
+         "scale": 1,
+         "decorRadius": 0,
+         "shadowColor": {
+          "data": [
+           0,
+           0,
+           0,
+           1
+          ],
+          "datamix": {
+           "color": "4.4"
+          }
+         },
+         "decorStrokeColor": {
+          "contrast": {
+           "type": "frontcolor"
+          },
+          "datamix": {
+           "color": "4.4"
+          },
+          "source": "contrast"
+         }
+        },
+        "datamix": {
+         "svgicon": "4.4"
+        }
+       }
+      },
+      "redactor": "4.4"
+     }
+    ]
+   },
+   "sizing": {
+    "horizontal": true,
+    "vertical": false,
+    "proportional": true
+   },
+   "text": {
+    "datamix": {
+     "html": "4.4"
+    },
+    "html": {
+     "datamix": {
+      "ast": "4.4"
+     },
+     "children": [
+      {
+       "type": "Code",
+       "code": "Редактируемый текст"
+      }
+     ]
+    },
+    "tag": "p",
+    "lg": {
+     "color": {
+      "datamix": {
+       "color": "4.4"
+      },
+      "data": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "source": "contrast",
+      "contrast": {
+       "type": "frontcolor"
+      },
+      "inherit": false,
+      "opacity": 1
+     }
+    },
+    "md": {
+     "color": {
+      "datamix": {
+       "color": "4.4"
+      },
+      "data": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "source": "contrast",
+      "contrast": {
+       "type": "frontcolor"
+      },
+      "inherit": false,
+      "opacity": 1
+     }
+    },
+    "sm": {
+     "color": {
+      "datamix": {
+       "color": "4.4"
+      },
+      "data": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "source": "contrast",
+      "contrast": {
+       "type": "frontcolor"
+      },
+      "inherit": false,
+      "opacity": 1
+     }
+    },
+    "xs": {
+     "color": {
+      "datamix": {
+       "color": "4.4"
+      },
+      "data": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "source": "contrast",
+      "contrast": {
+       "type": "frontcolor"
+      },
+      "inherit": false,
+      "opacity": 1
+     }
+    }
+   }
+  },
+  "rectangle": {
+   "datamix": {
+    "layer": "4.4"
+   },
+   "type": "node",
+   "lg": {
+    "axis": {
+     "auto": false,
+     "x": "left",
+     "y": "top",
+     "wide": false
+    },
+    "x": {
+     "value": 123.5,
+     "unit": "px"
+    },
+    "y": {
+     "value": 60,
+     "unit": "px"
+    },
+    "width": {
+     "value": 400,
+     "unit": "px"
+    },
+    "height": {
+     "value": 120,
+     "unit": "px"
+    }
+   },
+   "name": "Прямоугольник",
+   "cont": {
+    "datamix": {
+     "cont": "4.4"
+    },
+    "sources": [
+     {
+      "uid": "uk1xx35gqivecxctupra",
+      "className": "LayerRectangle",
+      "data": {
+       "datamix": {
+        "nodebg": "4.4",
+        "widgetborders": "4.4",
+        "widgetshadow": "4.4",
+        "widgetfx": "4.4"
+       },
+       "style": {
+        "handlers": "style",
+        "vals": {
+         "bgType": "color",
+         "bgColor": {
+          "datamix": {
+           "color": "4.4"
+          },
+          "data": [
+           1,
+           1,
+           0.5
+          ]
+         },
+         "bgColor_Alpha": 0.5,
+         "borderStyle": "solid",
+         "borderColor": {
+          "datamix": {
+           "color": "4.4"
+          },
+          "source": "global"
+         }
+        }
+       }
+      },
+      "redactor": "4.4"
+     }
+    ]
+   },
+   "sizing": {
+    "horizontal": true,
+    "vertical": true,
+    "proportional": false
+   },
+   "text": {
+    "datamix": {
+     "html": "4.4"
+    },
+    "html": {
+     "datamix": {
+      "ast": "4.4"
+     },
+     "children": [
+      {
+       "type": "Code",
+       "code": "Редактируемый текст"
+      }
+     ]
+    },
+    "tag": "p",
+    "lg": {
+     "color": {
+      "datamix": {
+       "color": "4.4"
+      },
+      "data": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "source": "contrast",
+      "contrast": {
+       "type": "frontcolor"
+      },
+      "inherit": false,
+      "opacity": 1
+     }
+    },
+    "md": {
+     "color": {
+      "datamix": {
+       "color": "4.4"
+      },
+      "data": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "source": "contrast",
+      "contrast": {
+       "type": "frontcolor"
+      },
+      "inherit": false,
+      "opacity": 1
+     }
+    },
+    "sm": {
+     "color": {
+      "datamix": {
+       "color": "4.4"
+      },
+      "data": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "source": "contrast",
+      "contrast": {
+       "type": "frontcolor"
+      },
+      "inherit": false,
+      "opacity": 1
+     }
+    },
+    "xs": {
+     "color": {
+      "datamix": {
+       "color": "4.4"
+      },
+      "data": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "source": "contrast",
+      "contrast": {
+       "type": "frontcolor"
+      },
+      "inherit": false,
+      "opacity": 1
+     }
+    }
+   }
+  },
+  "figure": {
+   "datamix": {
+    "layer": "4.4"
+   },
+   "type": "node",
+   "lg": {
+    "axis": {
+     "auto": false,
+     "x": "left",
+     "y": "top",
+     "wide": false
+    },
+    "x": {
+     "value": 713.5,
+     "unit": "px"
+    },
+    "y": {
+     "value": 85,
+     "unit": "px"
+    },
+    "width": {
+     "value": 70,
+     "unit": "px"
+    },
+    "height": {
+     "value": 141,
+     "unit": "px"
+    }
+   },
+   "name": "Вектор",
+   "cont": {
+    "datamix": {
+     "cont": "4.4"
+    },
+    "sources": [
+     {
+      "uid": "uk09qu4kg7iklie10buf",
+      "className": "LayerFigure",
+      "data": {
+       "left": 0,
+       "top": 0,
+       "width": 80,
+       "height": 80,
+       "path": "M80 40C80 62.0914 62.0914 80 40 80C17.9086 80 1.52588e-05 62.0914 1.52588e-05 40C1.52588e-05 17.9086 17.9086 0 40 0C62.0914 0 80 17.9086 80 40Z",
+       "settings": {
+        "handlers": "settings",
+        "vals": {
+         "fill": "color",
+         "color": {
+          "datamix": {
+           "color": "4.4"
+          },
+          "source": "global"
+         },
+         "color2": {
+          "datamix": {
+           "color": "4.4"
+          },
+          "global": {
+           "id": 0,
+           "transform": [
+            [
+             "l",
+             "rel",
+             0.4
+            ]
+           ]
+          },
+          "source": "global"
+         },
+         "gradientDirection": "vertical",
+         "image": {
+          "datamix": {
+           "img": "4.4"
+          },
+          "legacy_color": [
+           0.55,
+           1,
+           0.5
+          ],
+          "legacy_pack": "bg-tech",
+          "file": "//static.creatium.app/img/bg-tech/1.jpg",
+          "size": [
+           1600,
+           1046
+          ]
+         },
+         "imageShift": 50,
+         "fillOpacity": 100,
+         "strokeWidth": 0,
+         "strokeColor": {
+          "datamix": {
+           "color": "4.4"
+          }
+         }
+        }
+       }
+      },
+      "redactor": "4.4"
+     }
+    ]
+   },
+   "sizing": {
+    "horizontal": true,
+    "vertical": false,
+    "proportional": true
+   },
+   "text": {
+    "datamix": {
+     "html": "4.4"
+    },
+    "html": {
+     "datamix": {
+      "ast": "4.4"
+     },
+     "children": [
+      {
+       "type": "Code",
+       "code": "Редактируемый текст"
+      }
+     ]
+    },
+    "tag": "p",
+    "lg": {
+     "color": {
+      "datamix": {
+       "color": "4.4"
+      },
+      "data": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "source": "contrast",
+      "contrast": {
+       "type": "frontcolor"
+      },
+      "inherit": false,
+      "opacity": 1
+     }
+    },
+    "md": {
+     "color": {
+      "datamix": {
+       "color": "4.4"
+      },
+      "data": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "source": "contrast",
+      "contrast": {
+       "type": "frontcolor"
+      },
+      "inherit": false,
+      "opacity": 1
+     }
+    },
+    "sm": {
+     "color": {
+      "datamix": {
+       "color": "4.4"
+      },
+      "data": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "source": "contrast",
+      "contrast": {
+       "type": "frontcolor"
+      },
+      "inherit": false,
+      "opacity": 1
+     }
+    },
+    "xs": {
+     "color": {
+      "datamix": {
+       "color": "4.4"
+      },
+      "data": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "source": "contrast",
+      "contrast": {
+       "type": "frontcolor"
+      },
+      "inherit": false,
+      "opacity": 1
+     }
+    }
+   }
+  },
+  "html": {
+   "datamix": {
+    "layer": "4.4"
+   },
+   "type": "node",
+   "lg": {
+    "axis": {
+     "auto": false,
+     "x": "left",
+     "y": "top",
+     "wide": false
+    },
+    "x": {
+     "value": 903.5,
+     "unit": "px"
+    },
+    "y": {
+     "value": 207,
+     "unit": "px"
+    },
+    "width": {
+     "value": 280,
+     "unit": "px"
+    },
+    "height": {
+     "value": 270,
+     "unit": "px"
+    }
+   },
+   "name": "HTML",
+   "cont": {
+    "datamix": {
+     "cont": "4.4"
+    },
+    "sources": [
+     {
+      "uid": "umwag5wamyfpyirp4lk",
+      "className": "LayerMetaHtml",
+      "data": {
+       "datamix": {
+        "metahtml": "4.4",
+        "repeater": "4.4"
+       },
+       "settings": {
+        "handlers": "settings",
+        "vals": {
+         "name": "HTML-компонент",
+         "html": "<div class=\"demo\">\n  Этот виджет позволяет использовать сложную верстку в редакторе.\n</div>",
+         "css": ".demo {\n  font-size: {{fontsize}}px;\n  border: 2px solid {{color}};\n  padding: 10px;\n}",
+         "tabs": [
+          {
+           "id": "main",
+           "name": "Главные"
+          }
+         ],
+         "variables": [
+          {
+           "macros": "color",
+           "name": "Цвет обводки",
+           "type": "color",
+           "value": {
+            "datamix": {
+             "color": "4.4"
+            },
+            "source": "global"
+           },
+           "tab": "main",
+           "useInJs": false
+          },
+          {
+           "macros": "fontsize",
+           "name": "Размер текста",
+           "type": "number",
+           "min": 10,
+           "max": 20,
+           "value": 12,
+           "tab": "main",
+           "useInJs": false
+          }
+         ],
+         "enable_query": false,
+         "query_scheme": "v0.2"
+        },
+        "tabs": {
+         "primary": "metahtml",
+         "metahtml__soft": "metahtml__soft_main",
+         "metahtml__hard": "metahtml__hard_element"
+        },
+        "toggles": {
+         "metahtml": "soft"
+        }
+       },
+       "state": {},
+       "embeds": {},
+       "templates": {
+        "text": {
+         "datamix": {
+          "html": "4.4"
+         },
+         "html": {
+          "datamix": {
+           "ast": "4.4"
+          },
+          "children": [
+           {
+            "type": "Code",
+            "code": "<p>Редактируемый текст</p>"
+           }
+          ]
+         },
+         "tag": "p",
+         "lg": {
+          "color": {
+           "datamix": {
+            "color": "4.4"
+           },
+           "data": [
+            0,
+            0,
+            0,
+            1
+           ],
+           "source": "contrast",
+           "contrast": {
+            "type": "frontcolor"
+           },
+           "inherit": false,
+           "opacity": 1
+          }
+         },
+         "md": {
+          "color": {
+           "datamix": {
+            "color": "4.4"
+           },
+           "data": [
+            0,
+            0,
+            0,
+            1
+           ],
+           "source": "contrast",
+           "contrast": {
+            "type": "frontcolor"
+           },
+           "inherit": false,
+           "opacity": 1
+          }
+         },
+         "sm": {
+          "color": {
+           "datamix": {
+            "color": "4.4"
+           },
+           "data": [
+            0,
+            0,
+            0,
+            1
+           ],
+           "source": "contrast",
+           "contrast": {
+            "type": "frontcolor"
+           },
+           "inherit": false,
+           "opacity": 1
+          }
+         },
+         "xs": {
+          "color": {
+           "datamix": {
+            "color": "4.4"
+           },
+           "data": [
+            0,
+            0,
+            0,
+            1
+           ],
+           "source": "contrast",
+           "contrast": {
+            "type": "frontcolor"
+           },
+           "inherit": false,
+           "opacity": 1
+          }
+         },
+         "tplname": "text"
+        },
+        "icon": {
+         "datamix": {
+          "rawsvgicon": "4.4"
+         },
+         "handlers": "rawsvgicon",
+         "vals": {
+          "src": {
+           "datamix": {
+            "icon": "4.4"
+           },
+           "file": "//static.creatium.app/svg/icons-thin/arrows-4.svg"
+          }
+         },
+         "tplname": "icon"
+        },
+        "image": {
+         "datamix": {
+          "rawimage": "4.4"
+         },
+         "handlers": "rawimage",
+         "vals": {
+          "src": {
+           "datamix": {
+            "img": "4.4"
+           },
+           "file": "//img2.creatium.app/plp/u0.plpstatic.ru/63d3a6c9689d0a310bdb33ba48a9f341/194594eafe8a83db5eb472d202544c73.png",
+           "size": [
+            477,
+            500
+           ]
+          }
+         },
+         "tplname": "image"
+        }
+       },
+       "cells": {
+        "query": {},
+        "variable": "table"
+       },
+       "height_mode": "auto"
+      },
+      "redactor": "4.4"
+     }
+    ]
+   },
+   "text": {
+    "datamix": {
+     "html": "4.4"
+    },
+    "html": {
+     "datamix": {
+      "ast": "4.4"
+     },
+     "children": [
+      {
+       "type": "Code",
+       "code": "Редактируемый текст"
+      }
+     ]
+    },
+    "tag": "p",
+    "lg": {
+     "color": {
+      "datamix": {
+       "color": "4.4"
+      },
+      "data": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "source": "contrast",
+      "contrast": {
+       "type": "frontcolor"
+      },
+      "inherit": false,
+      "opacity": 1
+     }
+    },
+    "md": {
+     "color": {
+      "datamix": {
+       "color": "4.4"
+      },
+      "data": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "source": "contrast",
+      "contrast": {
+       "type": "frontcolor"
+      },
+      "inherit": false,
+      "opacity": 1
+     }
+    },
+    "sm": {
+     "color": {
+      "datamix": {
+       "color": "4.4"
+      },
+      "data": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "source": "contrast",
+      "contrast": {
+       "type": "frontcolor"
+      },
+      "inherit": false,
+      "opacity": 1
+     }
+    },
+    "xs": {
+     "color": {
+      "datamix": {
+       "color": "4.4"
+      },
+      "data": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "source": "contrast",
+      "contrast": {
+       "type": "frontcolor"
+      },
+      "inherit": false,
+      "opacity": 1
+     }
+    }
+   },
+   "visibility": {
+    "handlers": "visibility",
+    "vals": {
+     "showToMembers": true,
+     "showToGuests": true,
+     "showCondition": {
+      "datamix": {
+       "condition": "4.4"
+      },
+      "operator": "and",
+      "conditions": []
+     }
+    },
+    "tabs": {
+     "primary": "visibility"
+    }
+   }
+  },
+  "container": {
+   "datamix": {
+    "layer": "4.4"
+   },
+   "lg": {
+    "axis": {
+     "auto": false,
+     "x": "left",
+     "y": "top",
+     "wide": false
+    },
+    "x": {
+     "value": 653.5,
+     "unit": "px"
+    },
+    "y": {
+     "value": 300,
+     "unit": "px"
+    },
+    "width": {
+     "value": 260,
+     "unit": "px"
+    }
+   },
+   "name": "Контейнер",
+   "cont": {
+    "datamix": {
+     "cont": "4.4"
+    },
+    "sources": []
+   },
+   "text": {
+    "datamix": {
+     "html": "4.4"
+    },
+    "html": {
+     "datamix": {
+      "ast": "4.4"
+     },
+     "children": [
+      {
+       "type": "Code",
+       "code": "Редактируемый текст"
+      }
+     ]
+    },
+    "tag": "p",
+    "lg": {
+     "color": {
+      "datamix": {
+       "color": "4.4"
+      },
+      "data": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "source": "contrast",
+      "contrast": {
+       "type": "frontcolor"
+      },
+      "inherit": false,
+      "opacity": 1
+     }
+    },
+    "md": {
+     "color": {
+      "datamix": {
+       "color": "4.4"
+      },
+      "data": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "source": "contrast",
+      "contrast": {
+       "type": "frontcolor"
+      },
+      "inherit": false,
+      "opacity": 1
+     }
+    },
+    "sm": {
+     "color": {
+      "datamix": {
+       "color": "4.4"
+      },
+      "data": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "source": "contrast",
+      "contrast": {
+       "type": "frontcolor"
+      },
+      "inherit": false,
+      "opacity": 1
+     }
+    },
+    "xs": {
+     "color": {
+      "datamix": {
+       "color": "4.4"
+      },
+      "data": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "source": "contrast",
+      "contrast": {
+       "type": "frontcolor"
+      },
+      "inherit": false,
+      "opacity": 1
+     }
+    }
+   },
+   "type": "cont"
+  },
+  "video": {
+   "datamix": {
+    "layer": "4.4"
+   },
+   "type": "node",
+   "lg": {
+    "axis": {
+     "auto": true,
+     "x": "left",
+     "y": "top",
+     "wide": false
+    },
+    "x": {
+     "value": 52,
+     "unit": "px"
+    },
+    "y": {
+     "value": 37,
+     "unit": "px"
+    },
+    "width": {
+     "value": 480,
+     "unit": "px"
+    },
+    "height": {
+     "value": 270,
+     "unit": "px"
+    },
+    "rotate": {
+     "value": 0,
+     "unit": "deg"
+    },
+    "overflow": true,
+    "pointer": true,
+    "visible": true
+   },
+   "name": "Видео",
+   "cont": {
+    "datamix": {
+     "cont": "4.1"
+    },
+    "sources": [
+     {
+      "uid": "uk09qu4kg7iklie10buf",
+      "className": "LayerVideo",
+      "data": {
+       "settings": {
+        "datamix": {
+         "video": "4.1"
+        },
+        "handlers": "settings",
+        "vals": {
+         "videoService": "youtube",
+         "videoVimeoSrc": {
+          "datamix": {
+           "ast": "4.1"
+          },
+          "children": [
+           {
+            "type": "Code",
+            "code": "https://vimeo.com/6863198"
+           }
+          ]
+         },
+         "videoYoutubeSrc": {
+          "datamix": {
+           "ast": "4.1"
+          },
+          "children": [
+           {
+            "type": "Code",
+            "code": "https://www.youtube.com/watch?v=3oem-M2tQU4"
+           }
+          ]
+         },
+         "videoYoutubeRel": false,
+         "videoYoutubeLogo": true,
+         "videoAutoplay": false,
+         "videoLoop": false
+        }
+       }
+      },
+      "multilandings": [],
+      "variants": [],
+      "virtualHeight": {
+       "lg": 270,
+       "md": 500,
+       "sm": 500,
+       "xs": 500
+      },
+      "redactor": "4.1",
+      "redactor_patch": 67
+     }
+    ]
+   },
+   "mirror": {
+    "horizontal": false,
+    "vertical": false
+   },
+   "sizing": {
+    "horizontal": true,
+    "vertical": true,
+    "proportional": false
+   },
+   "visibility": {
+    "handlers": "visibility",
+    "vals": {
+     "showToMembers": true,
+     "showToGuests": true,
+     "showCondition": {
+      "datamix": {
+       "condition": "4.1"
+      },
+      "operator": "and",
+      "conditions": []
+     }
+    }
+   }
+  },
+  "map": {
+   "datamix": {
+    "layer": "4.4"
+   },
+   "type": "node",
+   "lg": {
+    "axis": {
+     "auto": true,
+     "x": "left",
+     "y": "top",
+     "wide": false
+    },
+    "x": {
+     "value": 304,
+     "unit": "px"
+    },
+    "y": {
+     "value": 54,
+     "unit": "px"
+    },
+    "width": {
+     "value": 300,
+     "unit": "px"
+    },
+    "height": {
+     "value": 150,
+     "unit": "px"
+    },
+    "rotate": {
+     "value": 0,
+     "unit": "deg"
+    },
+    "overflow": true,
+    "pointer": true,
+    "visible": true
+   },
+   "name": "Карта",
+   "cont": {
+    "datamix": {
+     "cont": "4.1"
+    },
+    "sources": [
+     {
+      "uid": "uk09qu4kg7iulie10buf",
+      "className": "LayerMap",
+      "data": {
+       "settings": {
+        "datamix": {
+         "map": "4.1"
+        },
+        "handlers": "settings",
+        "vals": {
+         "service": "yandex",
+         "yandex": {
+          "center": [
+           55.76208277797396,
+           37.636815150586465
+          ],
+          "point": [
+           55.76,
+           37.64
+          ],
+          "zoom": 10,
+          "type": "yandex#map"
+         },
+         "google": {
+          "center": [
+           55.76208277797396,
+           37.636815150586465
+          ],
+          "point": [
+           55.76,
+           37.64
+          ],
+          "zoom": 10,
+          "type": "roadmap"
+         },
+         "google_api": "",
+         "yandex_builder": "<iframe src=\"https://yandex.ru/map-widget/v1/?um=constructor%3A6335d1707e795bb4aa4cfc17cb2afe681a890b0c57e9d23580c7529bb348f45a&amp;source=constructor\" width=\"548\" height=\"400\" frameborder=\"0\"></iframe>"
+        }
+       }
+      },
+      "multilandings": [],
+      "variants": [],
+      "virtualHeight": {
+       "lg": 150,
+       "md": 500,
+       "sm": 500,
+       "xs": 500
+      },
+      "redactor": "4.1",
+      "redactor_patch": 67
+     }
+    ]
+   },
+   "mirror": {
+    "horizontal": false,
+    "vertical": false
+   },
+   "sizing": {
+    "horizontal": true,
+    "vertical": true,
+    "proportional": false
+   },
+   "visibility": {
+    "handlers": "visibility",
+    "vals": {
+     "showToMembers": true,
+     "showToGuests": true,
+     "showCondition": {
+      "datamix": {
+       "condition": "4.1"
+      },
+      "operator": "and",
+      "conditions": []
+     }
+    }
+   }
+  },
+  "glass": {
+   "datamix": {
+    "layer": "4.4"
+   },
+   "type": "node",
+   "lg": {
+    "axis": {
+     "auto": false,
+     "x": "left",
+     "y": "top",
+     "wide": false
+    },
+    "x": {
+     "value": 282,
+     "unit": "px"
+    },
+    "y": {
+     "value": 130,
+     "unit": "px"
+    },
+    "width": {
+     "value": 280,
+     "unit": "px"
+    },
+    "height": {
+     "value": 120,
+     "unit": "px"
+    },
+    "rotate": {
+     "value": 0,
+     "unit": "deg"
+    },
+    "overflow": true,
+    "pointer": true,
+    "visible": true
+   },
+   "name": "Стекло",
+   "cont": {
+    "datamix": {
+     "cont": "4.1"
+    },
+    "sources": [
+     {
+      "uid": "ukx21scne6suh34a1hd6",
+      "className": "LayerMetaHtml",
+      "data": {
+       "datamix": {
+        "metahtml": "4.1",
+        "repeater": "4.1"
+       },
+       "settings": {
+        "handlers": "settings",
+        "vals": {
+         "name": "HTML-компонент",
+         "html": "<div class=\"glass\"></div>",
+         "css": ".glass {\n  background: {{color.a_set(opacity/100)}};\n  border-radius: {{radius}}px;\n  box-shadow: 0 {{shadow_size/3}}px {{shadow_size}}px 0px {{shadow_color.a_set(shadow_opacity/100)}};\n  -webkit-backdrop-filter: blur({{blur}}px);\n  backdrop-filter: blur({{blur}}px);\n  border: {{border_width}}px solid {{border_color.a_set(border_opacity/100)}};\n  position: absolute;\n  width: 100%;\n  height: 100%;\n}",
+         "meta_js": "",
+         "meta_js_lazy": true,
+         "meta_js_state": "return {\n  initialState: {},\n  eventListeners: {},\n  reset: function () {},\n};",
+         "encapsulation": true,
+         "embeds": [],
+         "meta_cdn": [],
+         "meta_cdn_sequentially": false,
+         "tabs": [
+          {
+           "id": "main",
+           "name": "Фон"
+          },
+          {
+           "id": "border",
+           "name": "Обводка"
+          },
+          {
+           "id": "shadow",
+           "name": "Тень"
+          }
+         ],
+         "variables": [
+          {
+           "macros": "color",
+           "name": "Цвет фона",
+           "type": "color",
+           "value": {
+            "contrast": {
+             "type": "frontcolor"
+            },
+            "global": {
+             "id": 0,
+             "transform": []
+            },
+            "datamix": {
+             "color": "4.1"
+            },
+            "parent": {
+             "type": "frontcolor"
+            },
+            "source": "self",
+            "data": [
+             0.6300653594771196,
+             0,
+             1
+            ]
+           },
+           "tab": "main",
+           "useInJs": false,
+           "showCondition": ""
+          },
+          {
+           "macros": "opacity",
+           "name": "Непрозрачность",
+           "showCondition": "",
+           "useInJs": false,
+           "tab": "main",
+           "type": "number",
+           "min": 0,
+           "max": 100,
+           "value": 30
+          },
+          {
+           "macros": "blur",
+           "name": "Размытие фона",
+           "showCondition": "",
+           "useInJs": false,
+           "tab": "main",
+           "type": "number",
+           "min": 0,
+           "max": 40,
+           "value": 5
+          },
+          {
+           "macros": "radius",
+           "name": "Скругление обводки",
+           "showCondition": "",
+           "useInJs": false,
+           "tab": "border",
+           "type": "number",
+           "min": 0,
+           "max": 100,
+           "value": 20
+          },
+          {
+           "macros": "border_width",
+           "name": "Толщина обводки",
+           "showCondition": "",
+           "useInJs": false,
+           "tab": "border",
+           "type": "number",
+           "min": 0,
+           "max": 20,
+           "value": 1
+          },
+          {
+           "macros": "border_color",
+           "name": "Цвет обводки",
+           "showCondition": "border_width",
+           "useInJs": false,
+           "tab": "border",
+           "type": "color",
+           "value": {
+            "datamix": {
+             "color": "4.1"
+            },
+            "data": [
+             0.6300653594771196,
+             0,
+             1
+            ],
+            "global": {
+             "id": 0,
+             "transform": []
+            },
+            "variable": {
+             "source_id": "",
+             "id": "",
+             "transform": [],
+             "basic": [
+              1,
+              1,
+              0.5,
+              1
+             ]
+            },
+            "source": "self",
+            "contrast": {
+             "type": "frontcolor"
+            },
+            "parent": {
+             "type": "frontcolor"
+            }
+           }
+          },
+          {
+           "macros": "border_opacity",
+           "name": "Яркость обводки",
+           "showCondition": "border_width",
+           "useInJs": false,
+           "tab": "border",
+           "type": "number",
+           "min": 0,
+           "max": 100,
+           "value": 15
+          },
+          {
+           "macros": "shadow_size",
+           "name": "Размер тени",
+           "showCondition": "",
+           "useInJs": false,
+           "tab": "shadow",
+           "type": "number",
+           "min": 0,
+           "max": 40,
+           "value": 15
+          },
+          {
+           "macros": "shadow_opacity",
+           "name": "Яркость тени",
+           "showCondition": "",
+           "useInJs": false,
+           "tab": "shadow",
+           "type": "number",
+           "min": 0,
+           "max": 100,
+           "value": 10
+          },
+          {
+           "macros": "shadow_color",
+           "name": "Цвет тени",
+           "showCondition": "",
+           "useInJs": false,
+           "tab": "shadow",
+           "type": "color",
+           "value": {
+            "datamix": {
+             "color": "4.1"
+            },
+            "data": [
+             0.6300653594771196,
+             0,
+             0
+            ],
+            "global": {
+             "id": 0,
+             "transform": []
+            },
+            "variable": {
+             "source_id": "",
+             "id": "",
+             "transform": [],
+             "basic": [
+              1,
+              1,
+              0.5,
+              1
+             ]
+            },
+            "source": "self",
+            "contrast": {
+             "type": "frontcolor"
+            },
+            "parent": {
+             "type": "frontcolor"
+            }
+           }
+          }
+         ],
+         "enable_query": false,
+         "query_scheme": "v0.1"
+        },
+        "tabs": {
+         "primary": "metahtml",
+         "metahtml__soft": "metahtml__soft_shadow",
+         "metahtml__hard": "metahtml__hard_css"
+        },
+        "toggles": {
+         "metahtml": "soft"
+        }
+       },
+       "state": {},
+       "embeds": {},
+       "templates": {
+        "cont": {
+         "datamix": {
+          "cont": "4.1"
+         },
+         "sources": [],
+         "tplname": "cont"
+        },
+        "text": {
+         "datamix": {
+          "html": "4.1"
+         },
+         "html": {
+          "datamix": {
+           "ast": "4.1"
+          },
+          "children": [
+           {
+            "type": "Code",
+            "code": "<p>Редактируемый текст</p>"
+           }
+          ]
+         },
+         "tag": "p",
+         "lg": {
+          "override": {
+           "align": true,
+           "font": true,
+           "size": true,
+           "intervals": true,
+           "columns": true,
+           "color": true
+          },
+          "align": "left",
+          "font": "font-text",
+          "size": 16,
+          "intervals": {
+           "leading": 1.4,
+           "tracking": 0
+          },
+          "columns": {
+           "count": 1,
+           "gap": 20
+          },
+          "color": {
+           "datamix": {
+            "color": "4.1"
+           },
+           "data": [
+            0,
+            0,
+            0,
+            1
+           ],
+           "global": {
+            "id": 0,
+            "transform": [
+             [
+              "l",
+              "rel",
+              0
+             ]
+            ]
+           },
+           "variable": {
+            "source_id": "",
+            "id": "",
+            "transform": [],
+            "basic": [
+             1,
+             1,
+             0.5,
+             1
+            ]
+           },
+           "source": "contrast",
+           "contrast": {
+            "type": "frontcolor"
+           },
+           "inherit": false,
+           "opacity": 1
+          }
+         },
+         "md": {
+          "override": {
+           "align": false,
+           "font": false,
+           "size": false,
+           "intervals": false,
+           "columns": false,
+           "color": false
+          },
+          "align": "left",
+          "font": "font-text",
+          "size": 16,
+          "intervals": {
+           "leading": 1.4,
+           "tracking": 0
+          },
+          "columns": {
+           "count": 1,
+           "gap": 20
+          },
+          "color": {
+           "datamix": {
+            "color": "4.1"
+           },
+           "data": [
+            0,
+            0,
+            0,
+            1
+           ],
+           "global": {
+            "id": 0,
+            "transform": [
+             [
+              "l",
+              "rel",
+              0
+             ]
+            ]
+           },
+           "variable": {
+            "source_id": "",
+            "id": "",
+            "transform": [],
+            "basic": [
+             1,
+             1,
+             0.5,
+             1
+            ]
+           },
+           "source": "contrast",
+           "contrast": {
+            "type": "frontcolor"
+           },
+           "inherit": false,
+           "opacity": 1
+          }
+         },
+         "sm": {
+          "override": {
+           "align": false,
+           "font": false,
+           "size": false,
+           "intervals": false,
+           "columns": false,
+           "color": false
+          },
+          "align": "left",
+          "font": "font-text",
+          "size": 16,
+          "intervals": {
+           "leading": 1.4,
+           "tracking": 0
+          },
+          "columns": {
+           "count": 1,
+           "gap": 20
+          },
+          "color": {
+           "datamix": {
+            "color": "4.1"
+           },
+           "data": [
+            0,
+            0,
+            0,
+            1
+           ],
+           "global": {
+            "id": 0,
+            "transform": [
+             [
+              "l",
+              "rel",
+              0
+             ]
+            ]
+           },
+           "variable": {
+            "source_id": "",
+            "id": "",
+            "transform": [],
+            "basic": [
+             1,
+             1,
+             0.5,
+             1
+            ]
+           },
+           "source": "contrast",
+           "contrast": {
+            "type": "frontcolor"
+           },
+           "inherit": false,
+           "opacity": 1
+          }
+         },
+         "xs": {
+          "override": {
+           "align": false,
+           "font": false,
+           "size": false,
+           "intervals": false,
+           "columns": false,
+           "color": false
+          },
+          "align": "left",
+          "font": "font-text",
+          "size": 16,
+          "intervals": {
+           "leading": 1.4,
+           "tracking": 0
+          },
+          "columns": {
+           "count": 1,
+           "gap": 20
+          },
+          "color": {
+           "datamix": {
+            "color": "4.1"
+           },
+           "data": [
+            0,
+            0,
+            0,
+            1
+           ],
+           "global": {
+            "id": 0,
+            "transform": [
+             [
+              "l",
+              "rel",
+              0
+             ]
+            ]
+           },
+           "variable": {
+            "source_id": "",
+            "id": "",
+            "transform": [],
+            "basic": [
+             1,
+             1,
+             0.5,
+             1
+            ]
+           },
+           "source": "contrast",
+           "contrast": {
+            "type": "frontcolor"
+           },
+           "inherit": false,
+           "opacity": 1
+          }
+         },
+         "tplname": "text"
+        },
+        "icon": {
+         "datamix": {
+          "rawsvgicon": "4.1"
+         },
+         "handlers": "rawsvgicon",
+         "vals": {
+          "src": {
+           "datamix": {
+            "icon": "4.1"
+           },
+           "file": "//s.plpstatic.ru/svg/icons-thin/arrows-4.svg",
+           "pack": "old-thin",
+           "size": [
+            256,
+            256
+           ],
+           "svg": "<path fill=\"none\" stroke=\"#231F20\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-miterlimit=\"10\" d=\" M17.232,59c7.766-7.764,25.598-29.004,25.598-29.004S24.938,8.765,17.17,1\"/>",
+           "folder": "all",
+           "style": "",
+           "viewbox": [
+            0,
+            0,
+            60,
+            60
+           ]
+          }
+         },
+         "tplname": "icon"
+        },
+        "image": {
+         "datamix": {
+          "rawimage": "4.1"
+         },
+         "handlers": "rawimage",
+         "vals": {
+          "src": {
+           "datamix": {
+            "img": "4.1"
+           },
+           "quality": 8,
+           "source": "upload",
+           "resize": true,
+           "legacy_color": [
+            0,
+            1,
+            0.5,
+            1
+           ],
+           "legacy_pack": "users",
+           "blur": {
+            "enable": true,
+            "size": 16
+           },
+           "source_id": "",
+           "variable_id": "",
+           "file": "//u0.platformalp.ru/63d3a6c9689d0a310bdb33ba48a9f341/194594eafe8a83db5eb472d202544c73.png",
+           "size": [
+            477,
+            500
+           ]
+          }
+         },
+         "tplname": "image"
+        }
+       },
+       "cells": {
+        "query": {
+         "select": "*",
+         "from": null,
+         "where": {
+          "operator": "and",
+          "filters": [],
+          "ignore_empty": true
+         },
+         "order": [],
+         "limit": 10,
+         "skip": 0
+        }
+       },
+       "height_mode": "fixed"
+      },
+      "multilandings": [],
+      "variants": [],
+      "virtualHeight": {
+       "lg": 120,
+       "md": 500,
+       "sm": 500,
+       "xs": 500
+      },
+      "redactor": "4.1",
+      "redactor_patch": 56
+     }
+    ]
+   },
+   "mirror": {
+    "horizontal": false,
+    "vertical": false
+   },
+   "sizing": {
+    "horizontal": true,
+    "vertical": true,
+    "proportional": false
+   },
+   "visibility": {
+    "handlers": "visibility",
+    "vals": {
+     "showToMembers": true,
+     "showToGuests": true,
+     "showCondition": {
+      "datamix": {
+       "condition": "4.1"
+      },
+      "operator": "and",
+      "conditions": []
+     }
+    },
+    "tabs": {
+     "primary": "visibility"
+    }
+   }
+  },
+  "group": {
+   "type": "node",
+   "lg": {
+    "axis": {
+     "x": "left",
+     "y": "top",
+     "wide": false,
+     "auto": true
+    },
+    "x": {
+     "value": 850,
+     "unit": "px"
+    },
+    "y": {
+     "value": 170,
+     "unit": "px"
+    },
+    "width": {
+     "value": 310,
+     "unit": "px"
+    },
+    "height": {
+     "value": 280,
+     "unit": "px"
+    },
+    "rotate": {
+     "value": 0,
+     "unit": "deg"
+    },
+    "overflow": true,
+    "pointer": true,
+    "visible": true
+   },
+   "name": "Группа",
+   "cont": {
+    "sources": [
+     {
+      "uid": "uk2r9wr1dnixkmf6b5s",
+      "className": "LayerGroup",
+      "data": {
+       "layers": [],
+       "template": {
+        "type": "cont",
+        "index": 0,
+        "lg": {
+         "override": {
+          "axis": true,
+          "x": true,
+          "y": true,
+          "width": true,
+          "height": true,
+          "rotate": true,
+          "overflow": true,
+          "pointer": true
+         },
+         "axis": {
+          "x": "left",
+          "y": "top",
+          "wide": false,
+          "auto": true
+         },
+         "x": {
+          "value": 20,
+          "unit": "px"
+         },
+         "y": {
+          "value": 20,
+          "unit": "px"
+         },
+         "width": {
+          "value": 200,
+          "unit": "px"
+         },
+         "height": {
+          "value": 100,
+          "unit": "px"
+         },
+         "rotate": {
+          "value": 0,
+          "unit": "deg"
+         },
+         "overflow": true,
+         "pointer": true,
+         "visible": true
+        },
+        "md": {
+         "override": {
+          "axis": false,
+          "x": false,
+          "y": false,
+          "width": false,
+          "height": false,
+          "rotate": false,
+          "overflow": false,
+          "pointer": false
+         },
+         "axis": {
+          "x": "left",
+          "y": "top",
+          "wide": false,
+          "auto": true
+         },
+         "x": {
+          "value": 20,
+          "unit": "px"
+         },
+         "y": {
+          "value": 20,
+          "unit": "px"
+         },
+         "width": {
+          "value": 200,
+          "unit": "px"
+         },
+         "height": {
+          "value": 200,
+          "unit": "px"
+         },
+         "rotate": {
+          "value": 0,
+          "unit": "deg"
+         },
+         "overflow": true,
+         "pointer": true,
+         "visible": true
+        },
+        "sm": {
+         "override": {
+          "axis": false,
+          "x": false,
+          "y": false,
+          "width": false,
+          "height": false,
+          "rotate": false,
+          "overflow": false,
+          "pointer": false
+         },
+         "axis": {
+          "x": "left",
+          "y": "top",
+          "wide": false,
+          "auto": true
+         },
+         "x": {
+          "value": 20,
+          "unit": "px"
+         },
+         "y": {
+          "value": 20,
+          "unit": "px"
+         },
+         "width": {
+          "value": 200,
+          "unit": "px"
+         },
+         "height": {
+          "value": 200,
+          "unit": "px"
+         },
+         "rotate": {
+          "value": 0,
+          "unit": "deg"
+         },
+         "overflow": true,
+         "pointer": true,
+         "visible": true
+        },
+        "xs": {
+         "override": {
+          "axis": false,
+          "x": false,
+          "y": false,
+          "width": false,
+          "height": false,
+          "rotate": false,
+          "overflow": false,
+          "pointer": false
+         },
+         "axis": {
+          "x": "left",
+          "y": "top",
+          "wide": false,
+          "auto": true
+         },
+         "x": {
+          "value": 20,
+          "unit": "px"
+         },
+         "y": {
+          "value": 20,
+          "unit": "px"
+         },
+         "width": {
+          "value": 200,
+          "unit": "px"
+         },
+         "height": {
+          "value": 200,
+          "unit": "px"
+         },
+         "rotate": {
+          "value": 0,
+          "unit": "deg"
+         },
+         "overflow": true,
+         "pointer": true,
+         "visible": true
+        },
+        "name": "Слой",
+        "locked": false,
+        "sort": 0,
+        "cont": {
+         "sources": [],
+         "datamix": {
+          "cont": "3.6"
+         }
+        },
+        "sizing": {
+         "horizontal": true,
+         "vertical": false,
+         "proportional": false
+        },
+        "text": {
+         "html": "Редактируемый текст",
+         "tag": "p",
+         "lg": {
+          "override": {
+           "align": true,
+           "font": true,
+           "size": true,
+           "intervals": true,
+           "columns": true,
+           "color": true
+          },
+          "align": "left",
+          "font": "font-text",
+          "size": 16,
+          "intervals": {
+           "leading": 1.4,
+           "tracking": 0
+          },
+          "columns": {
+           "count": 1,
+           "gap": 20
+          },
+          "color": {
+           "from": "contrast",
+           "global": {
+            "id": 0,
+            "transform": [
+             [
+              "l",
+              "rel",
+              0
+             ]
+            ]
+           },
+           "contrast": {
+            "type": "frontcolor"
+           },
+           "data": [
+            0,
+            0,
+            0
+           ],
+           "inherit": false,
+           "opacity": 1,
+           "datamix": {
+            "color": "3.6"
+           }
+          }
+         },
+         "md": {
+          "override": {
+           "align": false,
+           "font": false,
+           "size": false,
+           "intervals": false,
+           "columns": false,
+           "color": false
+          },
+          "align": "left",
+          "font": "font-text",
+          "size": 16,
+          "intervals": {
+           "leading": 1.4,
+           "tracking": 0
+          },
+          "columns": {
+           "count": 1,
+           "gap": 20
+          },
+          "color": {
+           "from": "contrast",
+           "global": {
+            "id": 0,
+            "transform": [
+             [
+              "l",
+              "rel",
+              0
+             ]
+            ]
+           },
+           "contrast": {
+            "type": "frontcolor"
+           },
+           "data": [
+            0,
+            0,
+            0
+           ],
+           "inherit": false,
+           "opacity": 1,
+           "datamix": {
+            "color": "3.6"
+           }
+          }
+         },
+         "sm": {
+          "override": {
+           "align": false,
+           "font": false,
+           "size": false,
+           "intervals": false,
+           "columns": false,
+           "color": false
+          },
+          "align": "left",
+          "font": "font-text",
+          "size": 16,
+          "intervals": {
+           "leading": 1.4,
+           "tracking": 0
+          },
+          "columns": {
+           "count": 1,
+           "gap": 20
+          },
+          "color": {
+           "from": "contrast",
+           "global": {
+            "id": 0,
+            "transform": [
+             [
+              "l",
+              "rel",
+              0
+             ]
+            ]
+           },
+           "contrast": {
+            "type": "frontcolor"
+           },
+           "data": [
+            0,
+            0,
+            0
+           ],
+           "inherit": false,
+           "opacity": 1,
+           "datamix": {
+            "color": "3.6"
+           }
+          }
+         },
+         "xs": {
+          "override": {
+           "align": false,
+           "font": false,
+           "size": false,
+           "intervals": false,
+           "columns": false,
+           "color": false
+          },
+          "align": "left",
+          "font": "font-text",
+          "size": 16,
+          "intervals": {
+           "leading": 1.4,
+           "tracking": 0
+          },
+          "columns": {
+           "count": 1,
+           "gap": 20
+          },
+          "color": {
+           "from": "contrast",
+           "global": {
+            "id": 0,
+            "transform": [
+             [
+              "l",
+              "rel",
+              0
+             ]
+            ]
+           },
+           "contrast": {
+            "type": "frontcolor"
+           },
+           "data": [
+            0,
+            0,
+            0
+           ],
+           "inherit": false,
+           "opacity": 1,
+           "datamix": {
+            "color": "3.6"
+           }
+          }
+         },
+         "datamix": {
+          "html": "3.6"
+         }
+        },
+        "datamix": {
+         "layer": "3.6"
+        }
+       },
+       "grid": {
+        "lg": {
+         "override": {
+          "height": true
+         },
+         "height": {
+          "value": 450,
+          "unit": "px"
+         }
+        },
+        "md": {
+         "override": {
+          "height": false
+         },
+         "height": {
+          "value": 380,
+          "unit": "px"
+         }
+        },
+        "sm": {
+         "override": {
+          "height": false
+         },
+         "height": {
+          "value": 380,
+          "unit": "px"
+         }
+        },
+        "xs": {
+         "override": {
+          "height": false
+         },
+         "height": {
+          "value": 380,
+          "unit": "px"
+         }
+        }
+       },
+       "datamix": {
+        "layers": "3.6"
+       }
+      },
+      "multilandings": [],
+      "variants": [],
+      "redactor": "3.6"
+     }
+    ],
+    "datamix": {
+     "cont": "3.6"
+    }
+   },
+   "sizing": {
+    "horizontal": true,
+    "vertical": true,
+    "proportional": false
+   },
+   "datamix": {
+    "layer": "4.4"
+   }
+  },
+  "html_fixed": {
+   "datamix": {
+    "layer": "4.4"
+   },
+   "type": "node",
+   "lg": {
+    "axis": {
+     "auto": false,
+     "x": "left",
+     "y": "top",
+     "wide": false
+    },
+    "x": {
+     "value": 302,
+     "unit": "px"
+    },
+    "y": {
+     "value": 170,
+     "unit": "px"
+    },
+    "width": {
+     "value": 280,
+     "unit": "px"
+    },
+    "height": {
+     "value": 91,
+     "unit": "px"
+    },
+    "rotate": {
+     "value": 0,
+     "unit": "deg"
+    },
+    "overflow": true,
+    "pointer": true,
+    "visible": true
+   },
+   "name": "HTML",
+   "cont": {
+    "datamix": {
+     "cont": "4.1"
+    },
+    "sources": [
+     {
+      "uid": "ukx1zioynfozre1b7zp",
+      "className": "LayerMetaHtml",
+      "data": {
+       "datamix": {
+        "metahtml": "4.1",
+        "repeater": "4.1"
+       },
+       "settings": {
+        "handlers": "settings",
+        "vals": {
+         "name": "HTML-компонент",
+         "html": "<div class=\"demo\">\n  Этот виджет позволяет использовать сложную верстку в редакторе.\n</div>",
+         "css": ".demo {\n  font-size: {{fontsize}}px;\n  border: 2px solid {{color}};\n  padding: 10px;\n  position: absolute;\n  width: 100%;\n  height: 100%;\n}",
+         "meta_js": "",
+         "meta_js_lazy": true,
+         "meta_js_state": "return {\n  initialState: {},\n  eventListeners: {},\n  reset: function () {},\n};",
+         "encapsulation": true,
+         "embeds": [],
+         "meta_cdn": [],
+         "meta_cdn_sequentially": false,
+         "tabs": [
+          {
+           "id": "main",
+           "name": "Главные"
+          }
+         ],
+         "variables": [
+          {
+           "macros": "color",
+           "name": "Цвет обводки",
+           "type": "color",
+           "value": {
+            "contrast": {
+             "type": "frontcolor"
+            },
+            "global": {
+             "id": 0,
+             "transform": []
+            },
+            "datamix": {
+             "color": "4.1"
+            },
+            "parent": {
+             "type": "frontcolor"
+            },
+            "source": "global"
+           },
+           "tab": "main",
+           "useInJs": false
+          },
+          {
+           "macros": "fontsize",
+           "name": "Размер текста",
+           "type": "number",
+           "min": 10,
+           "max": 20,
+           "value": 12,
+           "tab": "main",
+           "useInJs": false
+          }
+         ],
+         "enable_query": false,
+         "query_scheme": "v0.1"
+        },
+        "tabs": {
+         "primary": "metahtml",
+         "metahtml__soft": "metahtml__soft_main",
+         "metahtml__hard": "metahtml__hard_css"
+        },
+        "toggles": {
+         "metahtml": "hard"
+        }
+       },
+       "state": {},
+       "embeds": {},
+       "templates": {
+        "cont": {
+         "datamix": {
+          "cont": "4.1"
+         },
+         "sources": [],
+         "tplname": "cont"
+        },
+        "text": {
+         "datamix": {
+          "html": "4.1"
+         },
+         "html": {
+          "datamix": {
+           "ast": "4.1"
+          },
+          "children": [
+           {
+            "type": "Code",
+            "code": "<p>Редактируемый текст</p>"
+           }
+          ]
+         },
+         "tag": "p",
+         "lg": {
+          "override": {
+           "align": true,
+           "font": true,
+           "size": true,
+           "intervals": true,
+           "columns": true,
+           "color": true
+          },
+          "align": "left",
+          "font": "font-text",
+          "size": 16,
+          "intervals": {
+           "leading": 1.4,
+           "tracking": 0
+          },
+          "columns": {
+           "count": 1,
+           "gap": 20
+          },
+          "color": {
+           "datamix": {
+            "color": "4.1"
+           },
+           "data": [
+            0,
+            0,
+            0,
+            1
+           ],
+           "global": {
+            "id": 0,
+            "transform": [
+             [
+              "l",
+              "rel",
+              0
+             ]
+            ]
+           },
+           "variable": {
+            "source_id": "",
+            "id": "",
+            "transform": [],
+            "basic": [
+             1,
+             1,
+             0.5,
+             1
+            ]
+           },
+           "source": "contrast",
+           "contrast": {
+            "type": "frontcolor"
+           },
+           "inherit": false,
+           "opacity": 1
+          }
+         },
+         "md": {
+          "override": {
+           "align": false,
+           "font": false,
+           "size": false,
+           "intervals": false,
+           "columns": false,
+           "color": false
+          },
+          "align": "left",
+          "font": "font-text",
+          "size": 16,
+          "intervals": {
+           "leading": 1.4,
+           "tracking": 0
+          },
+          "columns": {
+           "count": 1,
+           "gap": 20
+          },
+          "color": {
+           "datamix": {
+            "color": "4.1"
+           },
+           "data": [
+            0,
+            0,
+            0,
+            1
+           ],
+           "global": {
+            "id": 0,
+            "transform": [
+             [
+              "l",
+              "rel",
+              0
+             ]
+            ]
+           },
+           "variable": {
+            "source_id": "",
+            "id": "",
+            "transform": [],
+            "basic": [
+             1,
+             1,
+             0.5,
+             1
+            ]
+           },
+           "source": "contrast",
+           "contrast": {
+            "type": "frontcolor"
+           },
+           "inherit": false,
+           "opacity": 1
+          }
+         },
+         "sm": {
+          "override": {
+           "align": false,
+           "font": false,
+           "size": false,
+           "intervals": false,
+           "columns": false,
+           "color": false
+          },
+          "align": "left",
+          "font": "font-text",
+          "size": 16,
+          "intervals": {
+           "leading": 1.4,
+           "tracking": 0
+          },
+          "columns": {
+           "count": 1,
+           "gap": 20
+          },
+          "color": {
+           "datamix": {
+            "color": "4.1"
+           },
+           "data": [
+            0,
+            0,
+            0,
+            1
+           ],
+           "global": {
+            "id": 0,
+            "transform": [
+             [
+              "l",
+              "rel",
+              0
+             ]
+            ]
+           },
+           "variable": {
+            "source_id": "",
+            "id": "",
+            "transform": [],
+            "basic": [
+             1,
+             1,
+             0.5,
+             1
+            ]
+           },
+           "source": "contrast",
+           "contrast": {
+            "type": "frontcolor"
+           },
+           "inherit": false,
+           "opacity": 1
+          }
+         },
+         "xs": {
+          "override": {
+           "align": false,
+           "font": false,
+           "size": false,
+           "intervals": false,
+           "columns": false,
+           "color": false
+          },
+          "align": "left",
+          "font": "font-text",
+          "size": 16,
+          "intervals": {
+           "leading": 1.4,
+           "tracking": 0
+          },
+          "columns": {
+           "count": 1,
+           "gap": 20
+          },
+          "color": {
+           "datamix": {
+            "color": "4.1"
+           },
+           "data": [
+            0,
+            0,
+            0,
+            1
+           ],
+           "global": {
+            "id": 0,
+            "transform": [
+             [
+              "l",
+              "rel",
+              0
+             ]
+            ]
+           },
+           "variable": {
+            "source_id": "",
+            "id": "",
+            "transform": [],
+            "basic": [
+             1,
+             1,
+             0.5,
+             1
+            ]
+           },
+           "source": "contrast",
+           "contrast": {
+            "type": "frontcolor"
+           },
+           "inherit": false,
+           "opacity": 1
+          }
+         },
+         "tplname": "text"
+        },
+        "icon": {
+         "datamix": {
+          "rawsvgicon": "4.1"
+         },
+         "handlers": "rawsvgicon",
+         "vals": {
+          "src": {
+           "datamix": {
+            "icon": "4.1"
+           },
+           "file": "//s.plpstatic.ru/svg/icons-thin/arrows-4.svg",
+           "pack": "old-thin",
+           "size": [
+            256,
+            256
+           ],
+           "svg": "<path fill=\"none\" stroke=\"#231F20\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-miterlimit=\"10\" d=\" M17.232,59c7.766-7.764,25.598-29.004,25.598-29.004S24.938,8.765,17.17,1\"/>",
+           "folder": "all",
+           "style": "",
+           "viewbox": [
+            0,
+            0,
+            60,
+            60
+           ]
+          }
+         },
+         "tplname": "icon"
+        },
+        "image": {
+         "datamix": {
+          "rawimage": "4.1"
+         },
+         "handlers": "rawimage",
+         "vals": {
+          "src": {
+           "datamix": {
+            "img": "4.1"
+           },
+           "quality": 8,
+           "source": "upload",
+           "resize": true,
+           "legacy_color": [
+            0,
+            1,
+            0.5,
+            1
+           ],
+           "legacy_pack": "users",
+           "blur": {
+            "enable": true,
+            "size": 16
+           },
+           "source_id": "",
+           "variable_id": "",
+           "file": "//u0.platformalp.ru/63d3a6c9689d0a310bdb33ba48a9f341/194594eafe8a83db5eb472d202544c73.png",
+           "size": [
+            477,
+            500
+           ]
+          }
+         },
+         "tplname": "image"
+        }
+       },
+       "cells": {
+        "query": {
+         "select": "*",
+         "from": null,
+         "where": {
+          "operator": "and",
+          "filters": [],
+          "ignore_empty": true
+         },
+         "order": [],
+         "limit": 10,
+         "skip": 0
+        }
+       },
+       "height_mode": "fixed"
+      },
+      "multilandings": [],
+      "variants": [],
+      "virtualHeight": {
+       "lg": 91,
+       "md": 500,
+       "sm": 500,
+       "xs": 500
+      },
+      "redactor": "4.1",
+      "redactor_patch": 56
+     }
+    ]
+   },
+   "mirror": {
+    "horizontal": false,
+    "vertical": false
+   },
+   "sizing": {
+    "horizontal": true,
+    "vertical": true,
+    "proportional": false
+   },
+   "visibility": {
+    "handlers": "visibility",
+    "vals": {
+     "showToMembers": true,
+     "showToGuests": true,
+     "showCondition": {
+      "datamix": {
+       "condition": "4.1"
+      },
+      "operator": "and",
+      "conditions": []
+     }
+    },
+    "tabs": {
+     "primary": "visibility"
+    }
+   }
+  }
+ }
+}

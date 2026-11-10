@@ -290,6 +290,356 @@ def lead_form(fields_component, form_name="Заявка с сайта", form_id=
     return f
 
 
+# ---------- зеро-блоки (глава 14 справочника) ----------
+# Шаблоны — assets/zero.json: экспорты пользователя + встроенные шаблоны редактора (Sources.layers).
+# Холст (измерено в редакторе): lg 1200, md 960, sm 720 (планшет), xs 320 px — не ширины контента сайта
+# (1170/962/738/290). Устройства и ширины контента включаются в «Адаптивности» (globals.screens / screenSizes).
+# axis.auto: «Авто» — слой привязан к ближайшей стороне и смещается от неё при адаптации; генератор пишет «Ручную».
+# x/y отсчитываются от точки origin=(axis.x, axis.y) элемента до той же точки холста:
+#   left/top — от левого верхнего угла; right/bottom — от правого/нижнего края (обычно отрицательные);
+#   center/middle — от центра (центр элемента минус центр холста).
+ZERO_CANVAS = {"lg": 1200, "md": 960, "sm": 720, "xs": 320}
+ZERO_OVERRIDE_KEYS = ["axis", "x", "y", "width", "height", "rotate", "overflow", "pointer"]
+ZERO_ORIGINS_X = ("left", "center", "right")
+ZERO_ORIGINS_Y = ("top", "middle", "bottom")
+
+
+def _zero():
+    return _load("zero.json")
+
+
+def _px(v):
+    return {"value": v, "unit": "px"}
+
+
+def _axis(origin=None, wide=False, auto=False):
+    ox, oy = origin or ("left", "top")
+    if ox not in ZERO_ORIGINS_X or oy not in ZERO_ORIGINS_Y:
+        raise ValueError(f"origin: x из {ZERO_ORIGINS_X}, y из {ZERO_ORIGINS_Y}")
+    return {"auto": bool(auto), "x": ox, "y": oy, "wide": bool(wide)}
+
+
+def _geom(x, y, w=None, h=None, origin=None, wide=False, auto=False):
+    g = {"axis": _axis(origin, wide, auto), "x": _px(x), "y": _px(y)}
+    if w is not None:
+        g["width"] = _px(w)
+    if h is not None:
+        g["height"] = _px(h)
+    return g
+
+
+def _new_uids(node):
+    for _, w in _walk(node):
+        w["uid"] = uid()
+    return node
+
+
+def image_size(url, default=None):
+    """Реальные (ширина, высота) картинки по URL: читает заголовок PNG/GIF/JPEG/WebP.
+    Креатиум рисует картинку по её настоящим пропорциям, поэтому size должен быть верным."""
+    import struct
+    import urllib.request
+    try:
+        req = urllib.request.Request(url if not url.startswith("//") else "https:" + url,
+                                     headers={"User-Agent": "Mozilla/5.0"})
+        b = urllib.request.urlopen(req, timeout=20).read()
+    except Exception:
+        if default:
+            return default
+        raise
+    if b[:8] == b"\x89PNG\r\n\x1a\n":
+        return struct.unpack(">II", b[16:24])
+    if b[:6] in (b"GIF87a", b"GIF89a"):
+        return struct.unpack("<HH", b[6:10])
+    if b[:4] == b"RIFF" and b[8:12] == b"WEBP":
+        c = b[12:16]
+        if c == b"VP8X":
+            return 1 + int.from_bytes(b[24:27], "little"), 1 + int.from_bytes(b[27:30], "little")
+        if c == b"VP8L":
+            v = int.from_bytes(b[21:25], "little")
+            return (v & 0x3FFF) + 1, ((v >> 14) & 0x3FFF) + 1
+        if c == b"VP8 ":
+            w, h = struct.unpack("<HH", b[26:30])
+            return w & 0x3FFF, h & 0x3FFF
+    if b[:2] == b"\xff\xd8":
+        i = 2
+        while i < len(b) - 9:
+            if b[i] != 0xFF:
+                i += 1
+                continue
+            m = b[i + 1]
+            if m in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+                h, w = struct.unpack(">HH", b[i + 5:i + 9])
+                return w, h
+            i += 2 + struct.unpack(">H", b[i + 2:i + 4])[0]
+    if default:
+        return default
+    raise ValueError(f"не удалось определить размер картинки {url}")
+
+
+ZERO_BPS = ("md", "sm", "xs")
+_BP_KEYS = {"x", "y", "w", "h", "origin", "wide", "auto", "rotate", "overflow", "pointer", "visible"}
+
+
+def _apply_extra(g, rotate=None, overflow=None, pointer=None, visible=None):
+    if rotate is not None:
+        g["rotate"] = {"value": rotate, "unit": "deg"}
+    if overflow is not None:
+        g["overflow"] = bool(overflow)      # True = «Показать», False = «Скрывать»
+    if pointer is not None:
+        g["pointer"] = bool(pointer)        # True = курсор «Обычный», False = «Сквозной» (клики насквозь)
+    if visible is not None:
+        g["visible"] = bool(visible)        # «Устройства»: показывать ли слой на этом брейкпоинте
+
+
+def zero_layer(kind, x, y, w=None, h=None, origin=None, wide=False, auto=False, rotate=None,
+               overflow=None, pointer=None, mirror=None, hidden_on=(), md=None, sm=None, xs=None,
+               name=None, sources=None):
+    """Слой зеро-блока по шаблону assets/zero.json["layers"][kind].
+    kind: text | image | icon | rectangle | figure | html | html_fixed | container | video | map | glass | group.
+    origin=("right", "bottom") — «Начало координат»; wide=True — «Контейнер: Окно» (иначе «Секция»);
+    auto=True — «Привязка: Авто» [?]; rotate — градусы; overflow=False — «Скрывать»; pointer=False — «Сквозной»;
+    mirror="h" | "v" | "hv" — отражение; hidden_on=("xs",) — скрыть на брейкпоинтах («Устройства»).
+    md / sm / xs = dict(x, y, w, h, origin, rotate, overflow, pointer, visible) — свои значения на брейкпоинте
+    (только переданные ключи, остальное с десктопа). sources — содержимое cont.sources (для container)."""
+    t = _zero()["layers"]
+    if kind not in t:
+        raise ValueError(f"нет слоя «{kind}», есть: {', '.join(t)}")
+    L = t[kind]
+    L["lg"] = _geom(x, y, w, h, origin, wide, auto)
+    _apply_extra(L["lg"], rotate, overflow, pointer, False if "lg" in hidden_on else None)
+    if name:
+        L["name"] = name
+    if sources is not None:
+        L["cont"]["sources"] = sources
+    if mirror:
+        L["mirror"] = {"horizontal": "h" in mirror, "vertical": "v" in mirror}
+    for bp, d in (("md", md), ("sm", sm), ("xs", xs)):
+        d = dict(d or {})
+        if bp in hidden_on:
+            d["visible"] = False
+        if not d:
+            continue
+        bad = set(d) - _BP_KEYS
+        if bad:
+            raise ValueError(f"{bp}: неизвестные ключи {bad}, можно {sorted(_BP_KEYS)}")
+        g = _geom(d.get("x", x), d.get("y", y), d.get("w"), d.get("h"),
+                  d.get("origin", origin), d.get("wide", wide), d.get("auto", auto))
+        ov = {k: False for k in ZERO_OVERRIDE_KEYS}
+        ov.update({"x": "x" in d, "y": "y" in d, "width": "w" in d, "height": "h" in d,
+                   "axis": any(k in d for k in ("origin", "wide", "auto")), "rotate": "rotate" in d,
+                   "overflow": "overflow" in d, "pointer": "pointer" in d})
+        L[bp] = {"override": ov, **g}
+        _apply_extra(L[bp], d.get("rotate"), d.get("overflow"), d.get("pointer"), d.get("visible"))
+    return _new_uids(L)
+
+
+def z_text(content, x, y, w, tag="p", size=None, leading=None, font=None, align=None,
+           size_xs=None, align_xs=None, color_hex=None, **opts):
+    """Текстовый слой (type=text). Высота считается сама по тексту — h не задаётся.
+    Цвет по умолчанию — контрастный к ФОНУ СЕКЦИИ (не к прямоугольнику под текстом!):
+    текст на тёмной плашке в светлой секции станет тёмным — задавай color_hex или bg секции.
+    opts — как у zero_layer: origin, rotate, mirror, hidden_on, md/sm/xs, name…"""
+    opts.setdefault("name", content[:30])
+    L = zero_layer("text", x, y, w, **opts)
+    L["text"] = text(content, tag, size=size, leading=leading, font=font, align=align,
+                     size_xs=size_xs, align_xs=align_xs)["data"]["text"]
+    if color_hex:
+        for bp in ("lg", "md", "sm", "xs"):
+            L["text"][bp]["color"] = dict(color(color_hex), source="self", inherit=False, opacity=1)
+    return L
+
+
+def z_image(src, x, y, w, h=None, size=None, **opts):
+    """Картинка (LayerImage). Креатиум рисует её по НАСТОЯЩИМ пропорциям файла (проверено):
+    неверный size → картинка вылезает за слой. size=None — размер читается из файла (image_size).
+    h и высоты на брейкпоинтах по умолчанию — по пропорциям."""
+    if size is None:
+        size = image_size(src)
+    ratio = size[1] / size[0]
+    if h is None:
+        h = round(w * ratio, 2)
+    for bp in ZERO_BPS:
+        d = opts.get(bp)
+        if d and "w" in d and "h" not in d:
+            d["h"] = round(d["w"] * ratio, 2)
+    opts.setdefault("name", "Картинка")
+    L = zero_layer("image", x, y, w, h, **opts)
+    L["cont"]["sources"][0]["data"]["image"]["vals"]["src"].update(
+        {"file": src, "size": [str(size[0]), str(size[1])]})
+    L["cont"]["sources"][0]["data"]["image"]["vals"]["src"].pop("legacy_pack", None)
+    return L
+
+
+def z_rect(x, y, w, h, color_hex="#ffffff", alpha=1, radius=None, border_color=None, border_width=1, **opts):
+    """Прямоугольник (LayerRectangle): фон цветом, скругление radius (px), рамка border_color/border_width.
+    Ключи стилей — как у виджета: borderRadius, borderWidth, borderStyle, borderColor (шаблоны редактора)."""
+    opts.setdefault("name", "Прямоугольник")
+    L = zero_layer("rectangle", x, y, w, h, **opts)
+    vals = L["cont"]["sources"][0]["data"]["style"]["vals"]
+    vals.update({"bgType": "color", "bgColor": dict(color(color_hex), source="self"), "bgColor_Alpha": alpha})
+    if radius is not None:
+        vals["borderRadius"] = radius
+    if border_color is None:
+        vals.pop("borderStyle", None)
+        vals.pop("borderColor", None)
+    else:
+        vals.update({"borderStyle": "solid", "borderWidth": border_width,
+                     "borderColor": dict(color(border_color), source="self")})
+    return L
+
+
+def z_figure(path, box, x, y, w, h, color_hex=None, **opts):
+    """Векторная фигура (LayerFigure): path — SVG path в координатах box=(ширина, высота).
+    color_hex=None — акцент сайта (source=global)."""
+    opts.setdefault("name", "Вектор")
+    L = zero_layer("figure", x, y, w, h, **opts)
+    d = L["cont"]["sources"][0]["data"]
+    d.update({"left": 0, "top": 0, "width": box[0], "height": box[1], "path": path})
+    if color_hex:
+        d["settings"]["vals"]["color"] = dict(color(color_hex), source="self")
+    return L
+
+
+def z_html(name, html, css="", x=0, y=0, w=300, h=200, variables=None, tab_list=None, js="",
+           sources=None, height_mode="auto", lazy=True, **opts):
+    """HTML-слой (LayerMetaHtml) — как HTML-компонент: настройки, JS, встраивания [[слот]] (проверено на сайте).
+    height_mode="auto" — «HTML с автоматической высотой» (высота по содержимому);
+    "fixed" — «с фиксированной высотой» (высота слоя h, корень растягивай: position:absolute; width/height:100%).
+    JS выполняется только на опубликованной странице и по умолчанию лениво — когда слой появляется на экране.
+    sources={"слот": [виджеты]} — содержимое [[слот]]ов."""
+    opts.setdefault("name", name)
+    L = zero_layer("html" if height_mode == "auto" else "html_fixed", x, y, w, h, **opts)
+    src = L["cont"]["sources"][0]
+    v = src["data"]["settings"]["vals"]
+    embeds = _auto_embeds(html)
+    v.update({"name": name, "html": html, "css": css, "variables": variables or [],
+              "tabs": tab_list or [{"id": "main", "name": "Главные"}], "embeds": embeds,
+              "meta_js": js, "meta_js_lazy": bool(lazy)})
+    src["data"]["embeds"] = _embeds_data(embeds, sources)
+    src["data"]["height_mode"] = height_mode
+    return L
+
+
+def z_container(widgets, x, y, w, **opts):
+    """Контейнер: любые обычные виджеты Креатиума (button(), lead_form(), component(), text()…).
+    Высота — по содержимому."""
+    opts.setdefault("name", "Контейнер")
+    return zero_layer("container", x, y, w, sources=list(widgets), **opts)
+
+
+def z_video(url, x, y, w=480, h=270, autoplay=False, loop=False, **opts):
+    """Видео (LayerVideo): YouTube или Vimeo по ссылке."""
+    opts.setdefault("name", "Видео")
+    L = zero_layer("video", x, y, w, h, **opts)
+    v = L["cont"]["sources"][0]["data"]["settings"]["vals"]
+    service = "vimeo" if "vimeo.com" in url else "youtube"
+    v.update({"videoService": service, "videoAutoplay": autoplay, "videoLoop": loop})
+    v["videoVimeoSrc" if service == "vimeo" else "videoYoutubeSrc"] = ast(url)
+    return L
+
+
+def z_map(lat, lon, x, y, w=400, h=300, zoom=14, service="yandex", **opts):
+    """Карта (LayerMap) с меткой в точке lat, lon. service: yandex | google (google нужен ключ google_api [?])."""
+    opts.setdefault("name", "Карта")
+    L = zero_layer("map", x, y, w, h, **opts)
+    v = L["cont"]["sources"][0]["data"]["settings"]["vals"]
+    v["service"] = service
+    for s in ("yandex", "google"):
+        v[s].update({"center": [lat, lon], "point": [lat, lon], "zoom": zoom})
+    return L
+
+
+def z_glass(x, y, w, h, **opts):
+    """«Стекло» из «Эффектов» — HTML-слой с backdrop-filter: blur; настройки цвета, размытия, радиуса в панели."""
+    opts.setdefault("name", "Стекло")
+    return zero_layer("glass", x, y, w, h, **opts)
+
+
+def z_group(layers, x, y, h, **opts):
+    """Группа (LayerGroup): слои внутри двигаются вместе; их координаты — от левого верхнего угла группы.
+    Ширина группы в JSON не хранится (считается по слоям), h — высота группы."""
+    opts.setdefault("name", "Группа")
+    L = zero_layer("group", x, y, None, h, **opts)
+    g = L["cont"]["sources"][0]["data"]
+    g["layers"] = _index_layers(layers)
+    g["grid"] = _zero_grid({"lg": h})
+    return L
+
+
+def _index_layers(layers):
+    """Порядок в списке = порядок наложения: последний слой — поверх всех (проверено: панель «Слои»
+    показывает его первым). index = позиция, sort = index + 1."""
+    out = []
+    for i, L in enumerate(layers):
+        L = dict(L)
+        L.pop("index", None)
+        if i:
+            L["index"] = i  # у первого слоя index в экспортах отсутствует (= 0)
+        L["sort"] = i + 1
+        out.append(L)
+    return out
+
+
+def _heights(height, height_xs):
+    """height: число (lg) или dict(lg=…, md=…, sm=…, xs=…). Без значения брейкпоинт берёт высоту старшего."""
+    h = dict(height) if isinstance(height, dict) else {"lg": height}
+    if height_xs is not None:
+        h["xs"] = height_xs
+    return h
+
+
+def _zero_grid(h):
+    return {bp: {"override": {"height": True}, "height": _px(v)} for bp, v in h.items()}
+
+
+def _virtual(h):
+    out, last = {}, h["lg"]
+    for bp in ("lg", "md", "sm", "xs"):
+        last = h.get(bp, last)
+        out[bp] = last
+    return out
+
+
+def zero_section(layers, height=600, height_xs=None, bg=None):
+    """Зеро-секция (SectionZero) — вставляется на уровне секций.
+    height: число или dict(lg=…, md=…, sm=…, xs=…) — своя высота холста на брейкпоинтах.
+    bg='#hex' — фон через стили секции (тогда контрастный текст считается от него), ключи как у обычной секции [?]."""
+    s = _zero()["section_zero"]
+    s["uid"] = uid()
+    s["data"]["layers"] = _index_layers(layers)
+    h = _heights(height, height_xs)
+    s["data"]["grid"] = _zero_grid(h)
+    if bg:
+        s["data"]["style"]["vals"].update({"bgType": "color", "bgColor": dict(color(bg), source="self", router="color"),
+                                            "bgColor_Alpha": 1})
+    s["virtualHeight"] = _virtual(h)
+    return s
+
+
+def zero_widget(layers, height=400, height_xs=None):
+    """Зеро-слой (WidgetZero) — виджет внутри обычной секции; холст — ширина контейнера секции.
+    height: число или dict(lg=…, md=…, sm=…, xs=…)."""
+    w = _zero()["widget_zero"]
+    w["uid"] = uid()
+    w["data"]["layers"] = _index_layers(layers)
+    w["data"]["grid"] = _zero_grid(_heights(height, height_xs))
+    return w
+
+
+def plain_section(widgets, pad=(60, 90), bg=None):
+    """Обычная секция (SectionClear) с виджетами подряд — например [zero_widget(...)]."""
+    s = _zero()["section_clear"]
+    s["uid"] = uid()
+    s["data"]["style"]["vals"] = {"padTop_x_all": pad[0], "padBottom_x_all": pad[1]}
+    if bg:
+        s["data"]["style"]["vals"].update({"bgType": "color", "bgColor": dict(color(bg), source="self", router="color"),
+                                            "bgColor_Alpha": 1})
+    s["data"]["cont"]["sources"] = list(widgets)
+    s.pop("virtualHeight", None)
+    return s
+
+
 # ---------- проверки ----------
 class LintError(Exception):
     pass
@@ -313,6 +663,18 @@ def lint(obj, top=None):
         errors.append(f"верхний уровень должен быть {top}, а не {obj.get('className')}")
     for path, w in _walk(obj):
         cls = w["className"]
+        if cls in ("SectionZero", "WidgetZero", "LayerGroup"):
+            for i, L in enumerate(w["data"].get("layers", [])):
+                if L is False:
+                    continue
+                if L.get("index", 0) != i:
+                    errors.append(f"{cls} ({path}): слой {i} «{L.get('name')}» имеет index={L.get('index')} — index = позиция в layers")
+                lg = L.get("lg", {})
+                if not all(k in lg for k in ("x", "y")) or ("width" not in lg and not any(
+                        x.get("className") == "LayerGroup" for x in L.get("cont", {}).get("sources", []))):
+                    errors.append(f"{cls} ({path}): слой {i} «{L.get('name')}» без lg.x/y/width")
+                if L.get("type") not in ("text", "node", "cont", None):
+                    errors.append(f"{cls} ({path}): слой {i}: неизвестный type={L.get('type')}")
         vals = w["data"].get("settings", {}).get("vals", {})
         where = f"{cls} «{vals.get('name', '')}» ({path})"
         if "html" not in vals:
