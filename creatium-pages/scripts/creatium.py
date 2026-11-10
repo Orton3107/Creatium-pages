@@ -434,7 +434,7 @@ def zero_layer(kind, x, y, w=None, h=None, origin=None, wide=False, auto=False, 
     return _new_uids(L)
 
 
-def z_text(content, x, y, w, tag="p", size=None, leading=None, font=None, align=None,
+def z_text(content, x, y, w, tag="p", size=None, leading=None, tracking=None, font=None, align=None,
            size_xs=None, align_xs=None, color_hex=None, **opts):
     """Текстовый слой (type=text). Высота считается сама по тексту — h не задаётся.
     Цвет по умолчанию — контрастный к ФОНУ СЕКЦИИ (не к прямоугольнику под текстом!):
@@ -442,7 +442,7 @@ def z_text(content, x, y, w, tag="p", size=None, leading=None, font=None, align=
     opts — как у zero_layer: origin, rotate, mirror, hidden_on, md/sm/xs, name…"""
     opts.setdefault("name", content[:30])
     L = zero_layer("text", x, y, w, **opts)
-    L["text"] = text(content, tag, size=size, leading=leading, font=font, align=align,
+    L["text"] = text(content, tag, size=size, leading=leading, tracking=tracking, font=font, align=align,
                      size_xs=size_xs, align_xs=align_xs)["data"]["text"]
     if color_hex:
         for bp in ("lg", "md", "sm", "xs"):
@@ -550,10 +550,21 @@ def z_map(lat, lon, x, y, w=400, h=300, zoom=14, service="yandex", **opts):
     return L
 
 
-def z_glass(x, y, w, h, **opts):
-    """«Стекло» из «Эффектов» — HTML-слой с backdrop-filter: blur; настройки цвета, размытия, радиуса в панели."""
+def z_glass(x, y, w, h, color_hex=None, opacity=None, blur=None, radius=None, border_hex=None,
+            border_opacity=None, border_width=None, shadow_size=None, shadow_opacity=None, **opts):
+    """«Стекло» из «Эффектов» — HTML-слой с backdrop-filter: blur. Параметры — значения его настроек в панели:
+    color_hex/opacity (0–100) — заливка, blur (0–40), radius (0–100), border_hex/border_opacity/border_width,
+    shadow_size (0–40)/shadow_opacity. По умолчанию цвет контрастный к фону секции, opacity 30, blur 5, radius 20."""
     opts.setdefault("name", "Стекло")
-    return zero_layer("glass", x, y, w, h, **opts)
+    L = zero_layer("glass", x, y, w, h, **opts)
+    vals = {"color": color_hex and dict(color(color_hex), source="self"), "opacity": opacity, "blur": blur,
+            "radius": radius, "border_color": border_hex and dict(color(border_hex), source="self"),
+            "border_opacity": border_opacity, "border_width": border_width, "shadow_size": shadow_size,
+            "shadow_opacity": shadow_opacity}
+    for var_ in L["cont"]["sources"][0]["data"]["settings"]["vals"]["variables"]:
+        if vals.get(var_["macros"]) is not None:
+            var_["value"] = vals[var_["macros"]]
+    return L
 
 
 def z_group(layers, x, y, h, **opts):
