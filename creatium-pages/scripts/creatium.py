@@ -44,13 +44,59 @@ def uid():
 
 
 def ast(text):
-    """Текст/классы/id в AST-формате."""
-    return {"datamix": {"ast": V}, "children": [{"type": "Code", "code": text}]}
+    """Текст/классы/id в AST-формате. text — строка (можно с inline-HTML: <strong>, <em>, <u>, <s>, <sub>, <sup>,
+    <a href target>, <span style="color: rgb(..)">, глава 19) или список частей: строки (→ узел Code)
+    и готовые узлы, например site_var("system-year") (→ узел Variable)."""
+    parts = text if isinstance(text, (list, tuple)) else [text]
+    return {"datamix": {"ast": V},
+            "children": [{"type": "Code", "code": x} if isinstance(x, str) else x for x in parts]}
+
+
+def site_var(var_id="system-year", source="variable-site"):
+    """Узел «Переменная» ({x}) в тексте: system-year (текущий год), … Источник variable-site — «Переменные сайта»."""
+    return {"type": "Variable", "variable": {"target": "string", "source": source, "id": var_id}}
+
+
+def formula_var(expr, target="string"):
+    """Узел {x} с источником «Формула» (глава 20): site_var-подобный узел для text([...]) / ast([...]).
+    formula_var('upper(table.current.name_item) & " — " & table.current.price_item & " ₽"').
+    Строки в формуле — в двойных/одинарных кавычках, склейка — &, поле строки таблицы — table.current.<ключ>."""
+    return {"type": "Variable", "variable": {"target": target, "source": "formula", "id": "x", "formula": expr}}
+
+
+def gcolor(css_prop_text, color_id=0, shift=0):
+    """Фрагмент текста цветом палитры сайта: <span style="color: globalcolor(id, сдвиг светлоты)">.
+    shift от -0.95 (самый тёмный оттенок) до +0.95 (светлый); 0 — сам цвет."""
+    return f'<span style="color: globalcolor({color_id}, {shift});">{css_prop_text}</span>'
 
 
 # ---------- цвета ----------
+def palette_color(color_id=0, transform=None):
+    """Цвет из палитры сайта («Страница» → «Цвета»): palette_color(0) — «Глобальный цвет», palette_color(8) — добавленный.
+    transform: [["l","dec",0.2]] — темнее, [["l","inc",0.1]] — светлее. Номера — globals.colors[i].id (глава 16 справочника)."""
+    return {"datamix": {"color": V}, "source": "global",
+            "global": {"id": color_id, "transform": transform if transform is not None else [["l", "rel", 0]]},
+            "router": "color"}
+
+
+def google_font_import(*families):
+    """@import для окна «Шрифты»: google_font_import("Rubik:wght@300;400;500;600", "Manrope:wght@400;700").
+    Строки — часть URL после family= (пробелы как +). В «Свойство font-family» — имя семейства без кавычек."""
+    q = "&".join("family=" + f for f in families)
+    return f"@import url('https://fonts.googleapis.com/css2?{q}&display=swap');"
+
+
+def font_face_css(family, files, weight="400", style="normal", unicode_range=None):
+    """@font-face для окна «Шрифты» (глава 16). files = [(url, 'woff2'), …]; weight='200 800' — переменный шрифт."""
+    src = ", ".join(f"url({u}) format('{f}')" for u, f in files)
+    ur = f"\n  unicode-range: {unicode_range};" if unicode_range else ""
+    return (f"@font-face {{\n  font-family: '{family}';\n  font-style: {style};\n  font-weight: {weight};\n"
+            f"  font-display: swap;\n  src: {src};{ur}\n}}")
+
+
 def color(hexstr=None, source=None, alpha=1):
-    """color('#e6c8ad') — свой цвет (HSLA 0–1). color(source='global') — акцент сайта."""
+    """color('#e6c8ad') — свой цвет (HSLA 0–1). color(source='global') — акцент сайта (без id = «Глобальный цвет»).
+    Конкретный цвет палитры — palette_color(id)."""
     c = {"datamix": {"color": V}}
     if hexstr:
         h = hexstr.lstrip("#")
@@ -165,7 +211,7 @@ def _text_color():
 
 
 def text(content, tag="p", size=None, leading=None, tracking=None, font=None,
-         align=None, size_xs=None, align_xs=None):
+         align=None, size_xs=None, align_xs=None, weight=None, columns=None):
     """Нативный WidgetText Креатиума (формат проверен: text-vidget.html).
     Любой текст секции/компонента кладётся так: в HTML слот [[имя]], в sources — {"имя": [text(...)]}.
     tag: h1–h6 / p / div. Цвет — контрастный к фону секции (как у виджета по умолчанию).
@@ -182,6 +228,10 @@ def text(content, tag="p", size=None, leading=None, tracking=None, font=None,
                            "tracking": tracking if tracking is not None else 0}
     if align:
         lg["align"] = align
+    if weight is not None:            # «Толщина» панели текста: 100…900 → lg.weight
+        lg["weight"] = weight
+    if columns:                       # «Колонки»: число колонок текста → lg.columns {count, gap}
+        lg["columns"] = {"count": columns, "gap": 20}
     lg["color"] = _text_color()
     t = {"datamix": {"html": V}, "html": ast(content), "tag": tag, "lg": lg,
          "md": {"color": _text_color()}, "sm": {"color": _text_color()}, "xs": {"color": _text_color()}}
@@ -235,14 +285,23 @@ def widget(kind, data=None):
     return w
 
 
-def image(src, size=(1200, 800), alt="", width=100, radius=0, pad=(0, 0)):
-    """Нативный WidgetImage по шаблону image.json. size — реальные пиксели картинки."""
+def image(src, size=(1200, 800), alt="", width=100, radius=0, pad=(0, 0), shape=None, zoom=False, align=None):
+    """Нативный WidgetImage по шаблону image.json. size — реальные пиксели картинки.
+    shape: None/'normal' — обычная, 'round' — круглая (вкладка «Вид»: Обычная/Вписанная/Круглая/С эффектом);
+    zoom=True — по клику увеличивается (вкладка «Действие» → «Увеличить картинку», action:"open");
+    align: left|center|right (align_x_all). Ссылка/«Вписанная»/«С эффектом» — вручную в панели."""
+    vals = {"src": {"datamix": {"img": V}, "file": src, "size": list(size)},
+            "alt": ast(alt) if alt else {"datamix": {"ast": V}, "children": []},
+            "size_x_all": width, "normalradius": radius}
+    if shape:
+        vals["type"] = shape
+    if zoom:
+        vals["action"] = "open"
+    if align:
+        vals["align_x_all"] = align
     return widget("image", {
         "style": {"vals": {"padTop_x_all": pad[0], "padBottom_x_all": pad[1]}},
-        "settings": {"vals": {
-            "src": {"datamix": {"img": V}, "file": src, "size": list(size)},
-            "alt": ast(alt) if alt else {"datamix": {"ast": V}, "children": []},
-            "size_x_all": width, "normalradius": radius}}})
+        "settings": {"vals": vals}})
 
 
 def button(label, color_hex=None, radius=None, pad=None, size_pad=None):
@@ -268,6 +327,207 @@ def button(label, color_hex=None, radius=None, pad=None, size_pad=None):
             w["data"]["settings"]["vals"]["js"] = ""
         w["uid"] = uid()
     return b
+
+
+# ---------- нативные виджеты-контейнеры: колонки, блоки, спойлеры, вкладки, слайдеры, меню, видео (глава 17) ----------
+def _txt_embed(content, tag="p", **kw):
+    """Текстовое встраивание (embeds типа text, например заголовок спойлера) — AST из text()."""
+    t = copy.deepcopy(text(content, tag, **kw)["data"]["text"])
+    t.setdefault("datamix", {"html": V})
+    t["tplname"] = "text"
+    return t
+
+
+def _cont(sources):
+    return {"datamix": {"cont": V}, "sources": list(sources or [])}
+
+
+def grid(contents, widths=None, base="grid", valign="middle", paddings=None, wrap=None, delimiter=False, pad=None):
+    """«Колонки» (WidgetGrid): до 6 колонок. contents = [[виджеты колонки 1], [колонки 2], …].
+    widths — ширины колонок в % (сумма ≈ 100); по умолчанию поровну. valign: top|middle|bottom.
+    wrap — переносить колонки на планшете/телефоне; paddings — отступ между колонками (px); delimiter — линия между ними."""
+    w = widget(base)
+    n = len(contents)
+    if not 1 <= n <= 6:
+        raise ValueError("колонок от 1 до 6")
+    widths = list(widths or [100 / n] * n)
+    if len(widths) != n:
+        raise ValueError("widths и contents разной длины")
+    d = w["data"]
+    d["grid"] = [{"show": i < n, "width": widths[i] if i < n else 25, "pxwidth": 50} for i in range(6)]
+    d["conts"] = [_cont(contents[i] if i < n else []) for i in range(6)]
+    v = d["settings"]["vals"]
+    v["colsCount"] = n
+    v["valign"] = valign
+    if paddings is not None:
+        v["paddings"] = paddings
+    if wrap is not None:
+        v["wrap"] = wrap
+    v["delimiterEnable"] = delimiter
+    return w
+
+
+def block(contents, look=1):
+    """«Блок» (WidgetElement): карточка-контейнер с оформлением. look 1 — без фона; 2 — лёгкий фон; 3 — фон;
+    4 — фон + тень; 5 — рамка + тень; 6 — толстая рамка цвета сайта. Содержимое — виджеты внутри."""
+    w = widget("block" if look == 1 else f"block{look}")
+    w["data"]["cont"] = _cont(contents)
+    return w
+
+
+def spoiler(title, content, expanded=False, variant=1, **title_kw):
+    """«Спойлер» (WidgetSpoiler): заголовок-текст (встраивание header) и раскрывающееся содержимое (container).
+    variant: 1 — шеврон справа, 2 — круглая кнопка +/− на рамке, 3 — линия под заголовком и стрелка слева."""
+    w = widget({1: "spoiler", 2: "spoiler2", 3: "spoiler3"}[variant])
+    w["data"]["embeds"] = {"header": _txt_embed(title, **title_kw), "container": dict(_cont(content), tplname="cont")}
+    w["data"]["expanded"] = expanded
+    return w
+
+
+def _variant(w, family, variant):
+    """Накладывает на базовый шаблон внешний вид variant (HTML, CSS, настройки панели) из assets/widgets_variants.json."""
+    if variant == 1:
+        return w
+    with open(os.path.join(ASSETS, "widgets_variants.json"), encoding="utf-8") as f:
+        v = json.load(f)[family].get(str(variant))
+    if v is None:
+        raise ValueError(f"нет варианта {variant} у «{family}»")
+    w["data"]["settings"]["vals"].update(copy.deepcopy(v))
+    return w
+
+
+def _slides_widget(family, variant, items, current=0, label_default="Слайд", **opts):
+    w = _variant(widget(family), family, variant)
+    d = w["data"]
+    proto = d["template"]
+    slides, names = [], []
+    for i, it in enumerate(items):
+        label, sources = it if isinstance(it, tuple) else (f"{label_default} {i + 1}", it)
+        sl = copy.deepcopy(proto)
+        sl["cont"] = _cont(sources)
+        if "label" in sl:
+            sl["label"]["html"] = ast(label)
+        slides.append(sl)
+        names.append({"value": label, "lock": False, "name": label})
+    d["slides"] = slides
+    d["current"] = current
+    d["settings"]["vals"]["slides"] = names
+    d["settings"]["vals"].update(opts)
+    return w
+
+
+def tabs(items, variant=1, current=0, **opts):
+    """«Вкладки» (WidgetTabs). items = [("Название вкладки", [виджеты]), …]. variant 1–11 (внешний вид из панели «Вкладки»).
+    opts → settings.vals: auto (автопереключение), pause (мс), loop, touch (свайп), fixheight, animated."""
+    return _slides_widget("tabs", variant, items, current, "Вкладка", **opts)
+
+
+def slider(items, variant=1, current=0, **opts):
+    """«Слайдер» (WidgetSlider). items = [[виджеты слайда], …] или [("Название", [виджеты]), …].
+    opts: auto, pause (мс), loop, touch, fixheight, animated."""
+    return _slides_widget("slider", variant, items, current, "Слайд", **opts)
+
+
+def menu(items, base="menu", new_window=False):
+    """«Меню» (WidgetMenu), new_window — открывать ссылки в новом окне (иначе в том же, для якорей #…). items = [("Текст пункта", "https://…"), …]. Пункт — WidgetButton в cells.cont.sources
+    (так хранит живой редактор; формат Sources.widgets с cells.ibs редактор не показывает). Общий вид пунктов —
+    в настройках меню; действие и подменю пользователь меняет в панели пункта."""
+    w = widget(base)
+    cells = w["data"]["cells"]
+    proto = cells["cont"]["sources"][0]
+    out = []
+    for label, url in items:
+        b = copy.deepcopy(proto)
+        b["uid"] = uid()
+        v = b["data"]["settings"]["vals"]
+        v["contentText"] = ast(label)
+        v["link"] = ast(url)
+        v["action"] = "linknew" if new_window else "link"  # linknew — в новом окне (target=_blank), link — в том же
+        out.append(b)
+    cells["cont"]["sources"] = out
+    return w
+
+
+_SOC_VARIANTS = {  # внешний вид «Сервисов» (4 шаблона редактора): поверх socials1/share1
+    1: {},
+    2: {"borderWidthTop": 0, "borderWidthBottom": 0, "borderWidthLeft": 0, "borderWidthRight": 0,
+        "borderRadiusTopLeft": 25, "borderRadiusTopRight": 25, "borderRadiusBottomLeft": 25,
+        "borderRadiusBottomRight": 25, "inner_paddings": 10},
+    3: {"borderWidthTop": 0, "borderWidthBottom": 0, "borderWidthLeft": 0, "borderWidthRight": 0,
+        "bg": "transparent", "size": 25, "inner_paddings": 8},
+    4: {"borderWidthTop": 2, "borderWidthBottom": 2, "borderWidthLeft": 2, "borderWidthRight": 2,
+        "borderRadiusTopLeft": 25, "borderRadiusTopRight": 25, "borderRadiusBottomLeft": 25,
+        "borderRadiusBottomRight": 25, "bg": "white", "inner_paddings": 8}}
+
+
+def socials(links, variant=1, size=None, new_window=True):
+    """«Ссылки на социальные сети» (WidgetSocials, панель «Сервисы»). links = [("vk", "https://vk.com/…"), …];
+    сети: tw (X), vk, fb (другие названия сетей редактора не сверялись [?]). variant 1–4: квадраты, круги,
+    без фона, контур. size — размер значков (px)."""
+    w = widget("socials")
+    v = w["data"]["settings"]["vals"]
+    v.update(copy.deepcopy(_SOC_VARIANTS[variant]))
+    if size:
+        v["size"] = size
+    v["variables"] = [{"link": u, "type": t} for t, u in links]
+    v["action"] = "_blank" if new_window else "_self"
+    return w
+
+
+def share(networks=("fb", "tw", "vk"), variant=1, size=None):
+    """«Кнопки «поделиться»» (WidgetSocial): счётчики репостов. networks — fb, tw, vk. variant 1–4."""
+    w = widget("share")
+    v = w["data"]["settings"]["vals"]
+    v.update(copy.deepcopy(_SOC_VARIANTS[variant]))
+    if size:
+        v["size"] = size
+    v["variables"] = [{"type": t} for t in networks]
+    return w
+
+
+def video(url, service=None, autoplay=False, loop=False, width=None, align="center"):
+    """«Видео» (WidgetVideo): YouTube или Vimeo по ссылке. width — ширина в px (строка в панели) или None (как в шаблоне)."""
+    w = widget("video")
+    v = w["data"]["settings"]["vals"]
+    service = service or ("vimeo" if "vimeo" in url else "youtube")
+    v["videoService"] = service
+    v["videoYoutubeSrc" if service == "youtube" else "videoVimeoSrc"] = ast(url)
+    v.update({"videoAutoplay": autoplay, "videoLoop": loop, "align": align})
+    if width:
+        v["width"] = str(width)
+    return w
+
+
+def video_button(url, size=None, align="center", color_hex=None):
+    """«Кнопка-видео» (WidgetVideoButton, шаблон videobtn1): круглая кнопка play, по клику видео открывается в окне.
+    size — диаметр кнопки (px), align — left|center|right."""
+    w = widget("videobtn")
+    d = w["data"]
+    vid = d["modal"]["embeds"]["container"]["sources"][0]
+    v = vid["data"]["settings"]["vals"]
+    service = "vimeo" if "vimeo" in url else "youtube"
+    v["videoService"] = service
+    v["videoYoutubeSrc" if service == "youtube" else "videoVimeoSrc"] = ast(url)
+    vid["uid"] = uid()
+    for x in d["settings"]["vals"]["variables"]:
+        if x["macros"] == "btnsize" and size:
+            x["value"] = size
+        if x["macros"] == "align":
+            x["value"] = align
+        if x["macros"] == "color" and color_hex:
+            x["value"] = dict(color(color_hex), source="self")
+    return w
+
+
+def hamburger(items, mobile=None, expanded=False):
+    """«Меню-гамбургер» (WidgetHamburger): container — меню для широких экранов, xscontainer — для телефона.
+    items — виджеты в container (обычно [menu([...])]); mobile — виджеты в xscontainer (по умолчанию пусто)."""
+    w = widget("hamburger")
+    e = w["data"]["embeds"]
+    e["container"]["sources"] = list(items)
+    e["xscontainer"]["sources"] = list(mobile or [])
+    w["data"]["expanded"] = expanded
+    return w
 
 
 # ---------- формы с отправкой в заявки ----------
