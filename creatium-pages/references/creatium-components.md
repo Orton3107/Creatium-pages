@@ -293,11 +293,11 @@ JS-выражение над `macros` других настроек. Поле в
 
 ### Текст во встраивании: `WidgetText`
 
-Шаблоны нативных виджетов лежат в `templates/` рабочей папки (в скилле — `assets/widgets/<вид>.json`): `text-vidget.html` (`WidgetText`), `image.html` (`WidgetImage`), `button.html` (`WidgetButton`). Образцы экспортов пользователя — `samples/`, сгенерированные примеры — `examples/`.
+Шаблоны нативных виджетов лежат в `assets/widgets/`: `text.json` (`WidgetText`), `image.json` (`WidgetImage`), `button.json` (`WidgetButton`). Образцы экспортов пользователя — `samples/`, сгенерированные примеры — `examples/`.
 
 Тексты секций и компонентов кладутся не строкой в HTML, а нативным текстовым виджетом в слот `cont` — тогда пользователь форматирует их штатным редактором Креатиума. У каждого текста свой слот с уникальным именем: `[[title]]`, `[[subtitle]]`, для спойлера — `[[sp_title]]` и `[[sp_text]]`. Слоты объявляются в `embeds` с `"type": "cont"`, виджеты лежат в `data.embeds.<имя>.sources`.
 
-Формат `WidgetText` (шаблон `templates/text-vidget.html`):
+Формат `WidgetText` (шаблон `assets/widgets/text.json`):
 
 ```json
 {"uid":"…","className":"WidgetText","data":{
@@ -321,7 +321,7 @@ JS-выражение над `macros` других настроек. Поле в
 
 ### Кнопка во встраивании: `WidgetButton`
 
-Шаблон `templates/button.html`. Главное в `data.settings.vals`:
+Шаблон `assets/widgets/button.json`. Главное в `data.settings.vals`:
 
 | Ключ | Значение |
 | --- | --- |
