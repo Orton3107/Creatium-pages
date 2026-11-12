@@ -136,8 +136,9 @@ def responsive(macros, name, type_, value, tab="main", js=False, **extra):
     return out
 
 
-def tabs(*pairs):
-    """tabs(('main','Главные'), ('look','Оформление'))"""
+def panel_tabs(*pairs):
+    """Вкладки ПАНЕЛИ НАСТРОЕК компонента: panel_tabs(('main','Главные'), ('look','Оформление')).
+    (Старое имя tabs(('main', …), …) тоже работает — tabs() распознаёт пары строк.)"""
     return [{"id": i, "name": n} for i, n in pairs]
 
 
@@ -147,7 +148,7 @@ def _settings(name, html, css, js, variables, tab_list, embeds, cdn, lazy):
         "name": name, "html": html, "css": css or "", "meta_js": js or "",
         "meta_js_lazy": lazy, "meta_js_state": "",
         "embeds": embeds, "meta_cdn": cdn or [""],
-        "tabs": tab_list or tabs(("main", "Главные")),
+        "tabs": tab_list or panel_tabs(("main", "Главные")),
         "variables": variables or [],
         "enable_query": False, "query_scheme": "v0.2"}}
 
@@ -460,9 +461,14 @@ def _slides_widget(family, variant, items, current=0, label_default="Слайд"
     return w
 
 
-def tabs(items, variant=1, current=0, **opts):
+def tabs(items, *more, variant=1, current=0, **opts):
     """«Вкладки» (WidgetTabs). items = [("Название вкладки", [виджеты]), …]. variant 1–11 (внешний вид из панели «Вкладки»).
-    opts → settings.vals: auto (автопереключение), pause (мс), loop, touch (свайп), fixheight, animated."""
+    opts → settings.vals: auto (автопереключение), pause (мс), loop, touch (свайп), fixheight, animated.
+    Вызов с парами строк — tabs(('main','Главные'), ('look','Оформление')) — это вкладки панели (panel_tabs)."""
+    if isinstance(items, tuple) and len(items) == 2 and all(isinstance(x, str) for x in items):
+        return panel_tabs(items, *more)
+    if more:
+        raise TypeError("tabs(items, variant=…) — variant передавай по имени")
     return _slides_widget("tabs", variant, items, current, "Вкладка", **opts)
 
 
@@ -949,11 +955,6 @@ def zero_widget(layers, height=400, height_xs=None):
     return w
 
 
-def url_param(name, fallback=""):
-    """Узел {x} «Адресная строка» — значение GET-параметра ?name=… (для текста, ссылок и условий видимости)."""
-    return {"type": "Variable", "variable": {"target": "string", "source": "get-parameter", "id": name, "fallback": fallback}}
-
-
 CONDITION_TYPES = ("is", "is not", "contains", "does not contain", "is empty", "is not empty", "starts with",
                    "ends with", "in", "equal", "not equal", "higher than", "lower than", "higher than or equal",
                    "lower than or equal")
@@ -1076,10 +1077,23 @@ FILTER_TYPES = {
 }
 
 
-def url_param(name, fallback=""):
-    """Значение из адресной строки (?name=…) — «Источник данных: Адресная строка»."""
-    return {"type": "Variable", "variable": {"target": "string", "source": "get-parameter", "id": name,
-                                             "fallback": fallback}}
+VAR_MODIFIERS = ("uri", "uricomponent", "lowercase", "uppercase", "hmacsha256")
+
+
+def url_param(name, fallback="", modifier=None, secret=None):
+    """Значение из адресной строки (?name=…) — «Источник данных: Адресная строка» (текст, ссылки, условия видимости).
+    fallback — «Значение по умолчанию» (подставляется, если параметра нет; модификатор применяется и к нему).
+    modifier («Модификатор», считается на сервере, проверено 12.11.2026): "uri" (encodeURI), "uricomponent"
+    (encodeURIComponent — для подстановки в ссылки), "lowercase", "uppercase", "hmacsha256" — HMAC-SHA256 в hex
+    с ключом secret («Секретный ключ»; в редакторе показывается заглушка example…)."""
+    v = {"target": "string", "source": "get-parameter", "id": name, "fallback": fallback}
+    if modifier:
+        if modifier not in VAR_MODIFIERS:
+            raise ValueError(f"modifier: {VAR_MODIFIERS}")
+        v["modifier"] = modifier
+    if secret is not None:
+        v["secret"] = secret
+    return {"type": "Variable", "variable": v}
 
 
 def tfilter(field, cond, value=""):
