@@ -109,8 +109,18 @@ def color(hexstr=None, source=None, alpha=1):
 
 
 # ---------- настройки ----------
+SETTING_TYPES = ("string", "textarea", "dynamicstring", "number", "checkbox", "select", "btngroup", "radiolist",
+                 "checkboxlist", "color", "font", "image", "info", "queryfieldone", "queryfieldmany", "formula",
+                 "scenariopicker")
+
+
 def var(macros, name, type_, value=None, tab="main", js=False, cond="", **extra):
-    """Одна настройка панели. extra: min/max (number), values (select/btngroup), message (info)."""
+    """Одна настройка панели (17 типов — SETTING_TYPES, гл. 4). extra: min/max (number; шаг всегда 1, дробных нет),
+    values (select/btngroup/radiolist/checkboxlist), message (info).
+    В JS (js=True): color — строка rgb(), dynamicstring — объект, бери String(params.x), formula — объект,
+    бери params.x.evaluate(); в шаблоне {{x}} — готовые строки."""
+    if type_ not in SETTING_TYPES:
+        raise ValueError(f"тип настройки {type_!r}: допустимы {SETTING_TYPES}")
     v = {"macros": macros, "name": name, "type": type_, "tab": tab, "useInJs": js, "showCondition": cond}
     if type_ != "info":
         v["value"] = value
@@ -182,9 +192,18 @@ def component(name, html, css="", js="", variables=None, tab_list=None, embeds=N
 
 
 def section(name, html, css="", js="", variables=None, tab_list=None, embeds=None, sources=None,
-            cdn=None, pad=(80, 80), pad_xs=(50, 50), bg=None, container=True, lazy=False):
-    """HTML-секция (SectionMetaHtml) — вставляется на уровне секций.
-    bg='#1f1b18' задаёт фон через стили Креатиума: тогда контрастный текст вложенных виджетов считается правильно."""
+            cdn=None, pad=(80, 80), pad_xs=(50, 50), bg=None, container=True, lazy=False,
+            fullwidth=None, relative="container", encapsulation=True, query=None, cdn_sequential=False):
+    """HTML-секция (SectionMetaHtml) — вставляется на уровне секций (гл. 11, проверено на сайте 12.11.2026).
+    bg='#1f1b18' задаёт фон через стили Креатиума: тогда контрастный текст вложенных виджетов считается правильно.
+    fullwidth=True — «Растянуть по ширине экрана» (контейнер на всё окно вместо 1140/940/720);
+    container=False — то же самое (старое имя параметра).
+    relative — «Элемент с position:relative»: "container" (абсолютные блоки от угла контента) |
+    "section" (от угла всей секции вместе с отступами — для фоновых декораций).
+    encapsulation=False — CSS без префикса .metahtml.cssN, действует на ВСЮ страницу (осторожно).
+    query — подключение к таблице: dict запроса (from, select, where, order, limit…, гл. 11) — в JS придёт
+    const data = {columns, rows}; поля берутся из настроек queryfieldone/queryfieldmany.
+    cdn_sequential — скрипты CDN грузятся по очереди (по умолчанию параллельно)."""
     if embeds is None:
         embeds = _auto_embeds(html)
     style = {"padTop_x_all": pad[0], "padBottom_x_all": pad[1],
@@ -192,16 +211,36 @@ def section(name, html, css="", js="", variables=None, tab_list=None, embeds=Non
     if bg:
         style.update({"bgType": "color", "bgColor": dict(color(bg), source="self", router="color"),
                       "bgColor_Alpha": 1})
+    if fullwidth is None:
+        fullwidth = not container
+    if fullwidth:
+        style["fullwidth"] = True
+    if relative not in ("container", "section"):
+        raise ValueError('relative: "container" | "section"')
     s = _settings(name, html, css, js, variables, tab_list, embeds, cdn, lazy)
-    s["vals"]["relativeParent"] = "container" if container else "fullwidth"  # [?] значение для «на всю ширину» не проверено
+    s["vals"]["relativeParent"] = relative
+    if not encapsulation:
+        s["vals"]["encapsulation"] = False
+    if cdn_sequential:
+        s["vals"]["meta_cdn_sequentially"] = True
+    if query:
+        s["vals"]["enable_query"] = True
     return {"uid": uid(), "className": "SectionMetaHtml", "data": {
         "datamix": dict(SECTION_DATAMIX),
         "style": {"handlers": "style", "vals": style},
         "common": {"handlers": "common", "vals": {"commonColor": {"datamix": {"color": V}, "data": [0, 0, 0, 1]}}},
         "settings": s,
         "state": {}, "embeds": _embeds_data(embeds, sources), "templates": templates(),
-        "cells": {"query": {}, "variable": "table"}},
+        "cells": {"query": _query(query) if query else {}, "variable": "table"}},
         "redactor": V, "variants": [], "multilandings": []}
+
+
+def _query(q):
+    """Запрос к таблице (формат как у «Каталога»): from — id таблицы, остальное по умолчанию."""
+    base = {"select": "*", "formula": "", "where": {"operator": "and", "filters": [], "ignore_empty": True},
+            "order": [], "limit": 20, "limit_dev": 20, "skip": 0}
+    base.update(q)
+    return base
 
 
 # ---------- текст во встраиваниях ----------
@@ -910,11 +949,71 @@ def zero_widget(layers, height=400, height_xs=None):
     return w
 
 
-def plain_section(widgets, pad=(60, 90), bg=None):
-    """Обычная секция (SectionClear) с виджетами подряд — например [zero_widget(...)]."""
+def url_param(name, fallback=""):
+    """Узел {x} «Адресная строка» — значение GET-параметра ?name=… (для текста, ссылок и условий видимости)."""
+    return {"type": "Variable", "variable": {"target": "string", "source": "get-parameter", "id": name, "fallback": fallback}}
+
+
+CONDITION_TYPES = ("is", "is not", "contains", "does not contain", "is empty", "is not empty", "starts with",
+                   "ends with", "in", "equal", "not equal", "higher than", "lower than", "higher than or equal",
+                   "lower than or equal")
+
+
+def condition(*items, op="and"):
+    """«Видимость при условии» (showCondition) секции, виджета или слоя зеро. items — кортежи
+    (operand1, type, operand2) или строка-формула ("formula", "1 > 2"). Операнд — строка или узел {x}
+    (url_param("promo")). type — с ПРОБЕЛАМИ: "is", "is not", "in" (список через запятую), "higher than"…
+    Текст сравнивается без учёта регистра; считается на сервере при каждом запросе (гл. 44).
+    op="or" — «Любое из условий». «Сложное условие» и «группа условий» в редакторе не реализованы."""
+    conds = []
+    for it in items:
+        if it[0] == "formula":
+            conds.append({"type": "formula", "formula": it[1]})
+            continue
+        a, t, b = it
+        if t not in CONDITION_TYPES:
+            raise ValueError(f"type условия: {CONDITION_TYPES}")
+        conds.append({"operand1": ast([a]), "type": t, "operand2": ast([b] if b is not None else [])})
+    return {"datamix": {"condition": V}, "operator": op, "conditions": conds}
+
+
+def plain_section(widgets, pad=(60, 90), bg=None, pad_md=None, pad_sm=None, pad_xs=None,
+                  fullwidth=False, fullheight=False, align="middle", fixation=None, anchor=None,
+                  hidden_on=(), guests=True, members=True, show_if=None):
+    """Обычная секция (SectionClear) с виджетами подряд — например [zero_widget(...)].
+    pad=(сверху, снизу) — «Отступы» для всех устройств (0–300); pad_md / pad_sm / pad_xs=(сверху, снизу) — свои
+    значения на устройстве (None в паре — не задавать). ВНИМАНИЕ: устройство без своего значения берёт значение
+    «для всех устройств», а НЕ соседнего устройства (проверено на сайте, гл. 44): pad_md не влияет на планшет.
+    fullwidth — «Растянуть по ширине экрана» (контейнер на всю ширину окна); fullheight + align (top|middle|bottom) —
+    «Растянуть по высоте экрана» и «Выравнивание содержимого»; fixation — "top" | "bottom"; anchor — ID секции.
+    hidden_on=("md", "xs") — скрыть на устройствах; guests/members=False — скрыть для гостей/пользователей;
+    show_if=condition(...) — показывать при условии (вкладка «Видимость», гл. 44)."""
     s = _zero()["section_clear"]
     s["uid"] = uid()
-    s["data"]["style"]["vals"] = {"padTop_x_all": pad[0], "padBottom_x_all": pad[1]}
+    v = {"padTop_x_all": pad[0], "padBottom_x_all": pad[1]}
+    for bp, pr in (("md", pad_md), ("sm", pad_sm), ("xs", pad_xs)):
+        if pr:
+            if pr[0] is not None:
+                v[f"padTop_x_{bp}"] = pr[0]
+            if pr[1] is not None:
+                v[f"padBottom_x_{bp}"] = pr[1]
+    if fullwidth:
+        v["fullwidth"] = True
+    if fullheight:
+        v.update(fullheight=True, fullheightalign=align)
+    if fixation:
+        v["fixation_x_all"] = fixation
+    if anchor:
+        v["id"] = ast(anchor)
+    for bp in hidden_on:                      # «Видимость на устройствах»: lg | md | sm | xs
+        v["showOn" + bp.capitalize()] = False
+    if not guests:
+        v["showToGuests"] = False
+    if not members:
+        v["showToMembers"] = False
+    if show_if:                               # condition(...)
+        v["showCondition"] = show_if
+    s["data"]["style"]["vals"] = v
     if bg:
         s["data"]["style"]["vals"].update({"bgType": "color", "bgColor": dict(color(bg), source="self", router="color"),
                                             "bgColor_Alpha": 1})
