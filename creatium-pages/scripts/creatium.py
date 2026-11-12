@@ -211,11 +211,14 @@ def _text_color():
 
 
 def text(content, tag="p", size=None, leading=None, tracking=None, font=None,
-         align=None, size_xs=None, align_xs=None, weight=None, columns=None):
+         align=None, size_xs=None, align_xs=None, weight=None, columns=None,
+         size_md=None, size_sm=None, align_md=None, align_sm=None):
     """Нативный WidgetText Креатиума (формат проверен: text-vidget.html).
     Любой текст секции/компонента кладётся так: в HTML слот [[имя]], в sources — {"имя": [text(...)]}.
     tag: h1–h6 / p / div. Цвет — контрастный к фону секции (как у виджета по умолчанию).
-    font по умолчанию: 'font-header' для h1–h6, иначе не задаётся (шрифт текста сайта)."""
+    font по умолчанию: 'font-header' для h1–h6, иначе не задаётся (шрифт текста сайта).
+    size_md / size_sm / size_xs, align_md / align_sm / align_xs — свои размер и выравнивание на брейкпоинте
+    (text.<bp>.override.size); без них значение наследуется по цепочке xs → sm → md → lg."""
     if font is None and re.fullmatch(r"h[1-6]", tag):
         font = "font-header"
     lg = {}
@@ -235,11 +238,13 @@ def text(content, tag="p", size=None, leading=None, tracking=None, font=None,
     lg["color"] = _text_color()
     t = {"datamix": {"html": V}, "html": ast(content), "tag": tag, "lg": lg,
          "md": {"color": _text_color()}, "sm": {"color": _text_color()}, "xs": {"color": _text_color()}}
-    if size_xs is not None or align_xs:
-        ov = {"align": bool(align_xs), "font": False, "weight": False, "size": size_xs is not None,
+    for bp, sz, al in (("md", size_md, align_md), ("sm", size_sm, align_sm), ("xs", size_xs, align_xs)):
+        if sz is None and not al:
+            continue
+        ov = {"align": bool(al), "font": False, "weight": False, "size": sz is not None,
               "intervals": False, "columns": False, "color": False}
-        t["xs"] = {"override": ov, **({"align": align_xs} if align_xs else {}),
-                   **({"size": size_xs} if size_xs is not None else {}), "color": _text_color()}
+        t[bp] = {"override": ov, **({"align": al} if al else {}),
+                 **({"size": sz} if sz is not None else {}), "color": _text_color()}
     return {"uid": uid(), "className": "WidgetText", "data": {
         "datamix": {k: V for k in ["nodebg", "widgetpaddings", "widgetborders", "widgetshadow", "widgetfx",
                                    "widgetparameters", "widgetadaptive"]},
@@ -569,6 +574,10 @@ def _zero():
 
 
 def _px(v):
+    """Число -> px; строка "50%" -> проценты (кнопка «px/%» у полей X, Y, Ширина, Высота, гл. 43):
+    x и ширина — % ширины оси слоя (холст брейкпоинта или окно при wide=True), y и высота — % высоты холста."""
+    if isinstance(v, str) and v.strip().endswith("%"):
+        return {"value": float(v.strip()[:-1]), "unit": "%"}
     return {"value": v, "unit": "px"}
 
 
@@ -695,7 +704,8 @@ def zero_layer(kind, x, y, w=None, h=None, origin=None, wide=False, auto=False, 
 
 
 def z_text(content, x, y, w, tag="p", size=None, leading=None, tracking=None, font=None, align=None,
-           size_xs=None, align_xs=None, color_hex=None, **opts):
+           size_xs=None, align_xs=None, color_hex=None, size_md=None, size_sm=None,
+           align_md=None, align_sm=None, **opts):
     """Текстовый слой (type=text). Высота считается сама по тексту — h не задаётся.
     Цвет по умолчанию — контрастный к ФОНУ СЕКЦИИ (не к прямоугольнику под текстом!):
     текст на тёмной плашке в светлой секции станет тёмным — задавай color_hex или bg секции.
@@ -703,7 +713,8 @@ def z_text(content, x, y, w, tag="p", size=None, leading=None, tracking=None, fo
     opts.setdefault("name", content[:30])
     L = zero_layer("text", x, y, w, **opts)
     L["text"] = text(content, tag, size=size, leading=leading, tracking=tracking, font=font, align=align,
-                     size_xs=size_xs, align_xs=align_xs)["data"]["text"]
+                     size_xs=size_xs, align_xs=align_xs, size_md=size_md, size_sm=size_sm,
+                     align_md=align_md, align_sm=align_sm)["data"]["text"]
     if color_hex:
         for bp in ("lg", "md", "sm", "xs"):
             L["text"][bp]["color"] = dict(color(color_hex), source="self", inherit=False, opacity=1)
@@ -1083,9 +1094,15 @@ def _lint_zero_geometry(layers, W, where, warns):
         if not L or L.get("lg", {}).get("visible") is False:
             continue
         lg = L["lg"]
+        if (lg.get("axis") or {}).get("wide"):          # «Контейнер: Окно» — от окна, не от холста
+            continue
         x, y, w, h = val(lg, "x"), val(lg, "y"), val(lg, "width"), val(lg, "height")
         if x is None or w is None:
             continue
+        pct = lambda k: (lg.get(k) or {}).get("unit") == "%"
+        x, w = (x * W / 100 if pct("x") else x), (w * W / 100 if pct("width") else w)
+        y = None if pct("y") else y                    # % высоты холста — высоту здесь не знаем
+        h = None if pct("height") else h
         ax = (lg.get("axis") or {}).get("x", "left")
         left = x if ax == "left" else (W - w - x if ax == "right" else W / 2 + x - w / 2)
         rects.append((i, L.get("name"), L.get("type"), left, y, w, h, L))
@@ -1113,22 +1130,48 @@ def _lint_zero_geometry(layers, W, where, warns):
     off = [r for r in rects if (r[5] or 0) > 4 and any(v is not None and v % 4 for v in (r[3], r[4], r[5]))]
     if len(off) > max(3, len(rects) * 0.25):
         warns.append(f"{where}: {len(off)} из {len(rects)} слоёв вне шага 4px (x/y/ширина) — держи координаты кратными 4")
-    for i, name, t, left, y, w, h, L in rects:               # телефон
-        xs = L.get("xs")
-        if xs is None:
-            if left + w > ZERO_CANVAS["xs"] + 1 and w < W * 0.9:
-                warns.append(f"{where}: слой {i} «{name}» не настроен на xs, а на lg шире 320px — задай xs=dict(...) или hidden_on")
-            continue
-        ov = xs.get("override") or {}
-        if xs.get("visible") is False:
-            continue
-        xw = val(xs, "width") if ov.get("width") else w
-        xx = val(xs, "x") if ov.get("x") else None
-        if xw is not None and xw > ZERO_CANVAS["xs"]:
-            warns.append(f"{where}: слой {i} «{name}» на xs шире холста 320px")
-        if ov.get("x") and xx is not None and xw is not None and (xx < 0 or xx + xw > ZERO_CANVAS["xs"] + 1) \
-                and (xs.get("axis") or {}).get("x", "left") == "left":
-            warns.append(f"{where}: слой {i} «{name}» на xs вылезает за холст (x={xx}, ширина {xw})")
+    for i, name, t, left, y, w, h, L in rects:               # md / sm / xs с каскадом xs → sm → md → lg
+        for bp in ZERO_BPS:
+            cw = ZERO_CANVAS[bp]
+            if (L.get(bp) or {}).get("visible") is False:
+                continue
+            ex, ew = _zero_eff(L, bp, "x", cw), _zero_eff(L, bp, "width", cw)
+            if ew is None or ex is None or ew >= cw * 0.9 and ew <= cw:
+                continue
+            axis = _zero_eff_axis(L, bp)
+            if axis.get("wide"):
+                continue
+            ax = axis.get("x", "left")
+            lft = ex if ax == "left" else (cw - ew - ex if ax == "right" else cw / 2 + ex - ew / 2)
+            own = any(((L.get(b) or {}).get("override") or {}).get(k) for b in ZERO_BPS[:ZERO_BPS.index(bp) + 1]
+                      for k in ("x", "width"))
+            if ew > cw + 1:
+                warns.append(f"{where}: слой {i} «{name}» на {bp} шире холста {cw}px (ширина {ew:.0f}"
+                             f"{'' if own else ', унаследована с lg'}) — задай {bp}=dict(w=…) или hidden_on")
+            elif lft < -1 or lft + ew > cw + 1:
+                warns.append(f"{where}: слой {i} «{name}» на {bp} выходит за холст {cw}px (x={lft:.0f}..{lft + ew:.0f}"
+                             f"{'' if own else ', координаты унаследованы'}) — задай {bp}=dict(x=…, w=…)")
+
+
+def _zero_src(L, bp, key):
+    """Брейкпоинт, с которого слой берёт значение key: цепочка xs → sm → md → lg (как Hd.override в редакторе)."""
+    chain = {"xs": ("xs", "sm", "md"), "sm": ("sm", "md"), "md": ("md",), "lg": ()}[bp]
+    for b in chain:
+        if ((L.get(b) or {}).get("override") or {}).get(key):
+            return b
+    return "lg"
+
+
+def _zero_eff(L, bp, key, cw):
+    """Действующее значение x/width на брейкпоинте в px (проценты пересчитываются от ширины холста cw)."""
+    v = (L.get(_zero_src(L, bp, key)) or {}).get(key)
+    if not isinstance(v, dict) or v.get("value") is None:
+        return None
+    return v["value"] * cw / 100 if v.get("unit") == "%" else v["value"]
+
+
+def _zero_eff_axis(L, bp):
+    return (L.get(_zero_src(L, bp, "axis")) or {}).get("axis") or {}
 
 
 def lint(obj, top=None):
