@@ -1044,6 +1044,86 @@ def _walk(node, path="root"):
         for i, v in enumerate(node):
             yield from _walk(v, f"{path}[{i}]")
 
+ZERO_CANVAS = {"lg": 1200, "md": 960, "sm": 720, "xs": 320}
+
+
+def z_cols(bp="lg", cols=12, margin=None, gutter=None):
+    """Модульная сетка для расчёта координат зеро-блока (в JSON сетка не хранится — это только арифметика).
+    Возвращает функцию col(start, span) -> (x, width): x и ширина по колонкам, считая с 0.
+    Пример lg (холст 1200, поля 60, 12 колонок, желоб 24): col(0, 6) -> (60, 528); col(7, 5) -> (704, 436).
+    Поля по умолчанию: lg 60, md 40, sm 32, xs 20; желоб: 24 / 24 / 20 / 16. Колонка = (холст − 2·поле − (cols−1)·желоб) / cols,
+    результат округляется до целых px — подгоняй так, чтобы все стыки были целыми."""
+    W = ZERO_CANVAS[bp]
+    m = margin if margin is not None else {"lg": 60, "md": 40, "sm": 32, "xs": 20}[bp]
+    g = gutter if gutter is not None else {"lg": 24, "md": 24, "sm": 20, "xs": 16}[bp]
+    cw = (W - 2 * m - (cols - 1) * g) / cols
+
+    def col(start, span=1):
+        x = m + start * (cw + g)
+        w = span * cw + (span - 1) * g
+        return round(x), round(w)
+    return col
+
+
+def _lint_zero_geometry(layers, W, where, warns):
+    """Предупреждения о типовых ошибках расстановки: композиция смещена, слой за краем холста, слои впритык,
+    нет значений xs, координаты вне шага 4. Только предупреждения — холст lg считается 1200."""
+    def val(d, k):
+        v = (d or {}).get(k)
+        return v.get("value") if isinstance(v, dict) else None
+
+    rects = []
+    for i, L in enumerate(layers):
+        if not L or L.get("lg", {}).get("visible") is False:
+            continue
+        lg = L["lg"]
+        x, y, w, h = val(lg, "x"), val(lg, "y"), val(lg, "width"), val(lg, "height")
+        if x is None or w is None:
+            continue
+        ax = (lg.get("axis") or {}).get("x", "left")
+        left = x if ax == "left" else (W - w - x if ax == "right" else W / 2 + x - w / 2)
+        rects.append((i, L.get("name"), L.get("type"), left, y, w, h, L))
+    if not rects:
+        return
+    for i, name, t, left, y, w, h, L in rects:
+        if left < -1 or left + w > W + 1:
+            warns.append(f"{where}: слой {i} «{name}» выходит за холст {W}px (x={left:.0f}..{left + w:.0f})")
+    content = [r for r in rects if r[5] < W * 0.9]          # без фонов на всю ширину
+    if len(content) >= 3:
+        lo = min(r[3] for r in content)
+        hi = max(r[3] + r[5] for r in content)
+        if abs(lo - (W - hi)) > 24:
+            warns.append(f"{where}: композиция не по центру холста: слева {lo:.0f}px, справа {W - hi:.0f}px — "
+                         f"задай поля слева = справа (см. правила зеро в SKILL.md)")
+    for a in rects:                                           # текст вплотную к другому слою
+        if a[2] != "text":
+            continue
+        for b in rects:
+            if a is b or b[2] == "text" or b[4] is None or a[4] is None:
+                continue
+            gap = b[3] - (a[3] + a[5])
+            if 0 <= gap < 12 and b[4] <= a[4] + 40 and (b[4] + (b[6] or 0)) >= a[4] and b[5] < W * 0.9:
+                warns.append(f"{where}: текст «{a[1]}» заканчивается в {gap:.0f}px от слоя «{b[1]}» — нужен зазор ≥ 24px")
+    off = [r for r in rects if (r[5] or 0) > 4 and any(v is not None and v % 4 for v in (r[3], r[4], r[5]))]
+    if len(off) > max(3, len(rects) * 0.25):
+        warns.append(f"{where}: {len(off)} из {len(rects)} слоёв вне шага 4px (x/y/ширина) — держи координаты кратными 4")
+    for i, name, t, left, y, w, h, L in rects:               # телефон
+        xs = L.get("xs")
+        if xs is None:
+            if left + w > ZERO_CANVAS["xs"] + 1 and w < W * 0.9:
+                warns.append(f"{where}: слой {i} «{name}» не настроен на xs, а на lg шире 320px — задай xs=dict(...) или hidden_on")
+            continue
+        ov = xs.get("override") or {}
+        if xs.get("visible") is False:
+            continue
+        xw = val(xs, "width") if ov.get("width") else w
+        xx = val(xs, "x") if ov.get("x") else None
+        if xw is not None and xw > ZERO_CANVAS["xs"]:
+            warns.append(f"{where}: слой {i} «{name}» на xs шире холста 320px")
+        if ov.get("x") and xx is not None and xw is not None and (xx < 0 or xx + xw > ZERO_CANVAS["xs"] + 1) \
+                and (xs.get("axis") or {}).get("x", "left") == "left":
+            warns.append(f"{where}: слой {i} «{name}» на xs вылезает за холст (x={xx}, ширина {xw})")
+
 
 def lint(obj, top=None):
     """Возвращает список предупреждений; при ошибках бросает LintError."""
@@ -1064,6 +1144,8 @@ def lint(obj, top=None):
                     errors.append(f"{cls} ({path}): слой {i} «{L.get('name')}» без lg.x/y/width")
                 if L.get("type") not in ("text", "node", "cont", None):
                     errors.append(f"{cls} ({path}): слой {i}: неизвестный type={L.get('type')}")
+            if cls == "SectionZero":
+                _lint_zero_geometry([L for L in w["data"].get("layers", []) if L], ZERO_CANVAS["lg"], f"{cls} ({path})", warns)
         vals = w["data"].get("settings", {}).get("vals", {})
         where = f"{cls} «{vals.get('name', '')}» ({path})"
         if "html" not in vals:
