@@ -1047,16 +1047,22 @@ def _walk(node, path="root"):
 ZERO_CANVAS = {"lg": 1200, "md": 960, "sm": 720, "xs": 320}
 
 
-def z_cols(bp="lg", cols=12, margin=None, gutter=None):
-    """Модульная сетка для расчёта координат зеро-блока (в JSON сетка не хранится — это только арифметика).
-    Возвращает функцию col(start, span) -> (x, width): x и ширина по колонкам, считая с 0.
-    Пример lg (холст 1200, поля 60, 12 колонок, желоб 24): col(0, 6) -> (60, 528); col(7, 5) -> (704, 436).
-    Поля по умолчанию: lg 60, md 40, sm 32, xs 20; желоб: 24 / 24 / 20 / 16. Колонка = (холст − 2·поле − (cols−1)·желоб) / cols,
-    результат округляется до целых px — подгоняй так, чтобы все стыки были целыми."""
+EDITOR_GRID = {"lg": (12, 20, 40), "md": (12, 10, 20), "sm": (6, 10, 20), "xs": (4, 10, 20)}   # колонок, поля, желоб (гл. 44)
+
+
+def z_cols(bp="lg", cols=None, margin=None, gutter=None):
+    """Колонки сетки зеро-блока (в JSON сетка не хранится — это арифметика, но по умолчанию она совпадает
+    с сеткой, которую редактор рисует кнопкой «Сетка», гл. 44): lg 12 колонок по 60 (поля 20, желоб 40),
+    md 12 × 60 (10/20), sm 6 × 100 (10/20), xs 4 × 60 (10/20).
+    Возвращает функцию col(start, span=1) -> (x, width), start считается с 0.
+    Пример lg: col(0, 6) -> (20, 560); col(6, 6) -> (620, 560); col(1, 10) -> (120, 960) — контент с полями 120;
+    xs: z_cols("xs")(0, 4) -> (10, 300). Свои cols/margin/gutter меняют сетку; результат округляется до целых px."""
+    n0, m0, g0 = EDITOR_GRID[bp]
     W = ZERO_CANVAS[bp]
-    m = margin if margin is not None else {"lg": 60, "md": 40, "sm": 32, "xs": 20}[bp]
-    g = gutter if gutter is not None else {"lg": 24, "md": 24, "sm": 20, "xs": 16}[bp]
-    cw = (W - 2 * m - (cols - 1) * g) / cols
+    n = cols or n0
+    m = margin if margin is not None else m0
+    g = gutter if gutter is not None else g0
+    cw = (W - 2 * m - (n - 1) * g) / n
 
     def col(start, span=1):
         x = m + start * (cw + g)
