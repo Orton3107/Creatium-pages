@@ -667,7 +667,7 @@ def zero_layer(kind, x, y, w=None, h=None, origin=None, wide=False, auto=False, 
     """Слой зеро-блока по шаблону assets/zero.json["layers"][kind].
     kind: text | image | icon | rectangle | figure | html | html_fixed | container | video | map | glass | group.
     origin=("right", "bottom") — «Начало координат»; wide=True — «Контейнер: Окно» (иначе «Секция»);
-    auto=True — «Привязка: Авто» [?]; rotate — градусы; overflow=False — «Скрывать»; pointer=False — «Сквозной»;
+    auto=True — «Привязка: Авто» (редактор сам меняет сторону при перетаскивании; на сайте = «Ручная» с тем же origin); rotate — градусы; overflow=False — «Скрывать»; pointer=False — «Сквозной»;
     mirror="h" | "v" | "hv" — отражение; hidden_on=("xs",) — скрыть на брейкпоинтах («Устройства»).
     md / sm / xs = dict(x, y, w, h, origin, rotate, overflow, pointer, visible) — свои значения на брейкпоинте
     (только переданные ключи, остальное с десктопа). sources — содержимое cont.sources (для container)."""
@@ -886,7 +886,7 @@ def _virtual(h):
 def zero_section(layers, height=600, height_xs=None, bg=None):
     """Зеро-секция (SectionZero) — вставляется на уровне секций.
     height: число или dict(lg=…, md=…, sm=…, xs=…) — своя высота холста на брейкпоинтах.
-    bg='#hex' — фон через стили секции (тогда контрастный текст считается от него), ключи как у обычной секции [?]."""
+    bg='#hex' — фон через стили секции (тогда контрастный текст считается от него), ключи как у обычной секции (проверено импортом и на сайте)."""
     s = _zero()["section_zero"]
     s["uid"] = uid()
     s["data"]["layers"] = _index_layers(layers)
@@ -900,7 +900,8 @@ def zero_section(layers, height=600, height_xs=None, bg=None):
 
 
 def zero_widget(layers, height=400, height_xs=None):
-    """Зеро-слой (WidgetZero) — виджет внутри обычной секции; холст — ширина контейнера секции.
+    """Зеро-слой (WidgetZero) — виджет внутри обычной секции; холст = ширина контейнера секции (проверено на сайте):
+    lg 1140, md 940, sm 720, xs = окно − 30 (резиновый). Сетка — z_cols(bp, widget=True), не 1200!
     height: число или dict(lg=…, md=…, sm=…, xs=…)."""
     w = _zero()["widget_zero"]
     w["uid"] = uid()
@@ -1058,10 +1059,15 @@ def _walk(node, path="root"):
 ZERO_CANVAS = {"lg": 1200, "md": 960, "sm": 720, "xs": 320}
 
 
+# Зеро-слой (WidgetZero) в обычной секции: холст = ширина контейнера секции (проверено на сайте 12.11.2026 при
+# screenSizes 1170/962/738/290 и полях телефона 15): lg 1140, md 940, sm 720; xs резиновый = окно − 2·15
+# (290 на окне 320, 345 на 375) — для расчёта берём наименьший 290.
+WIDGET_ZERO_CANVAS = {"lg": 1140, "md": 940, "sm": 720, "xs": 290}
+
 EDITOR_GRID = {"lg": (12, 20, 40), "md": (12, 10, 20), "sm": (6, 10, 20), "xs": (4, 10, 20)}   # колонок, поля, желоб (гл. 44)
 
 
-def z_cols(bp="lg", cols=None, margin=None, gutter=None):
+def z_cols(bp="lg", cols=None, margin=None, gutter=None, widget=False):
     """Колонки сетки зеро-блока (в JSON сетка не хранится — это арифметика, но по умолчанию она совпадает
     с сеткой, которую редактор рисует кнопкой «Сетка», гл. 44): lg 12 колонок по 60 (поля 20, желоб 40),
     md 12 × 60 (10/20), sm 6 × 100 (10/20), xs 4 × 60 (10/20).
@@ -1069,7 +1075,7 @@ def z_cols(bp="lg", cols=None, margin=None, gutter=None):
     Пример lg: col(0, 6) -> (20, 560); col(6, 6) -> (620, 560); col(1, 10) -> (120, 960) — контент с полями 120;
     xs: z_cols("xs")(0, 4) -> (10, 300). Свои cols/margin/gutter меняют сетку; результат округляется до целых px."""
     n0, m0, g0 = EDITOR_GRID[bp]
-    W = ZERO_CANVAS[bp]
+    W = (WIDGET_ZERO_CANVAS if widget else ZERO_CANVAS)[bp]   # widget=True — зеро-слой в обычной секции
     n = cols or n0
     m = margin if margin is not None else m0
     g = gutter if gutter is not None else g0
@@ -1082,9 +1088,10 @@ def z_cols(bp="lg", cols=None, margin=None, gutter=None):
     return col
 
 
-def _lint_zero_geometry(layers, W, where, warns):
+def _lint_zero_geometry(layers, canvas, where, warns):
     """Предупреждения о типовых ошибках расстановки: композиция смещена, слой за краем холста, слои впритык,
     нет значений xs, координаты вне шага 4. Только предупреждения — холст lg считается 1200."""
+    W = canvas["lg"]
     def val(d, k):
         v = (d or {}).get(k)
         return v.get("value") if isinstance(v, dict) else None
@@ -1104,7 +1111,7 @@ def _lint_zero_geometry(layers, W, where, warns):
         y = None if pct("y") else y                    # % высоты холста — высоту здесь не знаем
         h = None if pct("height") else h
         ax = (lg.get("axis") or {}).get("x", "left")
-        left = x if ax == "left" else (W - w - x if ax == "right" else W / 2 + x - w / 2)
+        left = x if ax == "left" else (W + x - w if ax == "right" else W / 2 + x - w / 2)   # «справа»: X = правый край слоя − правый край холста (обычно ≤ 0)
         rects.append((i, L.get("name"), L.get("type"), left, y, w, h, L))
     if not rects:
         return
@@ -1132,7 +1139,7 @@ def _lint_zero_geometry(layers, W, where, warns):
         warns.append(f"{where}: {len(off)} из {len(rects)} слоёв вне шага 4px (x/y/ширина) — держи координаты кратными 4")
     for i, name, t, left, y, w, h, L in rects:               # md / sm / xs с каскадом xs → sm → md → lg
         for bp in ZERO_BPS:
-            cw = ZERO_CANVAS[bp]
+            cw = canvas[bp]
             if (L.get(bp) or {}).get("visible") is False:
                 continue
             ex, ew = _zero_eff(L, bp, "x", cw), _zero_eff(L, bp, "width", cw)
@@ -1142,7 +1149,7 @@ def _lint_zero_geometry(layers, W, where, warns):
             if axis.get("wide"):
                 continue
             ax = axis.get("x", "left")
-            lft = ex if ax == "left" else (cw - ew - ex if ax == "right" else cw / 2 + ex - ew / 2)
+            lft = ex if ax == "left" else (cw + ex - ew if ax == "right" else cw / 2 + ex - ew / 2)
             own = any(((L.get(b) or {}).get("override") or {}).get(k) for b in ZERO_BPS[:ZERO_BPS.index(bp) + 1]
                       for k in ("x", "width"))
             if ew > cw + 1:
@@ -1194,7 +1201,9 @@ def lint(obj, top=None):
                 if L.get("type") not in ("text", "node", "cont", None):
                     errors.append(f"{cls} ({path}): слой {i}: неизвестный type={L.get('type')}")
             if cls == "SectionZero":
-                _lint_zero_geometry([L for L in w["data"].get("layers", []) if L], ZERO_CANVAS["lg"], f"{cls} ({path})", warns)
+                _lint_zero_geometry([L for L in w["data"].get("layers", []) if L], ZERO_CANVAS, f"{cls} ({path})", warns)
+            if cls == "WidgetZero":
+                _lint_zero_geometry([L for L in w["data"].get("layers", []) if L], WIDGET_ZERO_CANVAS, f"{cls} ({path})", warns)
         vals = w["data"].get("settings", {}).get("vals", {})
         where = f"{cls} «{vals.get('name', '')}» ({path})"
         if "html" not in vals:
