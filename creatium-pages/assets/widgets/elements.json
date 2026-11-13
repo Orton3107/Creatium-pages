@@ -1,0 +1,285 @@
+{
+ "uid": "umweq7sxy2m5p6m8wykn",
+ "className": "WidgetElements",
+ "data": {
+  "datamix": {
+   "nodebg": "4.4",
+   "widgetpaddings": "4.4",
+   "widgetborders": "4.4",
+   "widgetshadow": "4.4",
+   "widgetfx": "4.4",
+   "widgetparameters": "4.4",
+   "widgetadaptive": "4.4",
+   "repeater": "4.4"
+  },
+  "style": {
+   "handlers": "style",
+   "vals": {
+    "padTop_x_all": 6,
+    "padTop": 5,
+    "padBottom": 5,
+    "padLeft": 5,
+    "padRight": 5
+   }
+  },
+  "settings": {
+   "handlers": "settings",
+   "vals": {
+    "cols_x_all": 2,
+    "cols_x_md": null,
+    "cols_x_sm": null,
+    "cols_x_xs": null,
+    "stretch": false,
+    "valign": "top",
+    "halign": "left",
+    "container_top": false,
+    "container_bottom": false,
+    "vpaddings_x_all": 10,
+    "vpaddings_x_md": null,
+    "vpaddings_x_sm": null,
+    "vpaddings_x_xs": null,
+    "hpaddings_x_all": 10,
+    "hpaddings_x_md": null,
+    "hpaddings_x_sm": null,
+    "hpaddings_x_xs": null,
+    "empty": "",
+    "empty_reload": false,
+    "empty_reload_timeout": 5000,
+    "pagination_enable": false,
+    "pagination_parameter": "page",
+    "fullsize": false
+   }
+  },
+  "cont1": {
+   "datamix": {
+    "cont": "4.4"
+   },
+   "sources": []
+  },
+  "cont2": {
+   "datamix": {
+    "cont": "4.4"
+   },
+   "sources": []
+  },
+  "cells": {
+   "cont": {
+    "datamix": {
+     "cont": "4.4"
+    },
+    "sources": [
+     {
+      "uid": "umweq7sxy6pbh2h5sc8t",
+      "className": "WidgetElement",
+      "data": {
+       "datamix": {
+        "nodebg": "4.4",
+        "widgetpaddings": "4.4",
+        "widgetborders": "4.4",
+        "widgetshadow": "4.4",
+        "widgetfx": "4.4",
+        "widgetparameters": "4.4",
+        "widgetadaptive": "4.4"
+       },
+       "style": {
+        "handlers": "style",
+        "vals": {
+         "padTop_x_all": 10,
+         "padBottom_x_all": 10,
+         "padTop": 5,
+         "padBottom": 5,
+         "padLeft": 5,
+         "padRight": 5
+        }
+       },
+       "cont": {
+        "datamix": {
+         "cont": "4.4"
+        },
+        "sources": [
+         {
+          "uid": "umweq7sxzv2sg812kvh",
+          "className": "WidgetText",
+          "data": {
+           "datamix": {
+            "nodebg": "4.4",
+            "widgetpaddings": "4.4",
+            "widgetborders": "4.4",
+            "widgetshadow": "4.4",
+            "widgetfx": "4.4",
+            "widgetparameters": "4.4",
+            "widgetadaptive": "4.4"
+           },
+           "style": {
+            "handlers": "style",
+            "vals": {}
+           },
+           "text": {
+            "datamix": {
+             "html": "4.4"
+            },
+            "html": {
+             "datamix": {
+              "ast": "4.4"
+             },
+             "children": [
+              {
+               "type": "Code",
+               "code": "Блок 1"
+              }
+             ]
+            },
+            "tag": "p",
+            "lg": {
+             "intervals": {
+              "leading": 1.6,
+              "tracking": 0
+             },
+             "color": {
+              "datamix": {
+               "color": "4.4"
+              },
+              "data": [
+               0,
+               0,
+               0,
+               1
+              ],
+              "source": "contrast",
+              "contrast": {
+               "type": "frontcolor"
+              },
+              "inherit": false,
+              "opacity": 1
+             }
+            },
+            "md": {
+             "color": {
+              "datamix": {
+               "color": "4.4"
+              },
+              "data": [
+               0,
+               0,
+               0,
+               1
+              ],
+              "source": "contrast",
+              "contrast": {
+               "type": "frontcolor"
+              },
+              "inherit": false,
+              "opacity": 1
+             }
+            },
+            "sm": {
+             "color": {
+              "datamix": {
+               "color": "4.4"
+              },
+              "data": [
+               0,
+               0,
+               0,
+               1
+              ],
+              "source": "contrast",
+              "contrast": {
+               "type": "frontcolor"
+              },
+              "inherit": false,
+              "opacity": 1
+             }
+            },
+            "xs": {
+             "color": {
+              "datamix": {
+               "color": "4.4"
+              },
+              "data": [
+               0,
+               0,
+               0,
+               1
+              ],
+              "source": "contrast",
+              "contrast": {
+               "type": "frontcolor"
+              },
+              "inherit": false,
+              "opacity": 1
+             }
+            }
+           }
+          },
+          "redactor": "4.4"
+         }
+        ]
+       },
+       "settings": {
+        "handlers": "settings",
+        "vals": {
+         "role": false,
+         "name": {
+          "datamix": {
+           "ast": "4.4"
+          },
+          "children": [
+           {
+            "type": "Code",
+            "code": "Название товара"
+           }
+          ]
+         },
+         "price": {
+          "datamix": {
+           "ast": "4.4"
+          },
+          "children": [
+           {
+            "type": "Code",
+            "code": "0 руб."
+           }
+          ]
+         },
+         "image": {
+          "datamix": {
+           "img": "4.4"
+          },
+          "file": "//static.creatium.app/nodes/SectionShop/1/aibo.jpg",
+          "size": [
+           650,
+           650
+          ]
+         },
+         "image_ignore": false,
+         "link": false,
+         "link_href": {
+          "datamix": {
+           "ast": "4.4"
+          },
+          "children": [
+           {
+            "type": "Code",
+            "code": "https://"
+           }
+          ]
+         },
+         "link_newtab": false,
+         "link_nofollow": false
+        }
+       }
+      },
+      "redactor": "4.4"
+     }
+    ]
+   },
+   "query": {
+    "limit": 6
+   },
+   "variable": "table",
+   "datamix": {}
+  }
+ },
+ "redactor": "4.4"
+}

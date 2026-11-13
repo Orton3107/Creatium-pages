@@ -349,13 +349,19 @@ def image(src, size=(1200, 800), alt="", width=100, radius=0, pad=(0, 0), shape=
         "settings": {"vals": vals}})
 
 
-def button(label, color_hex=None, radius=None, pad=None, size_pad=None):
+def button(label, color_hex=None, radius=None, pad=None, size_pad=None, align=None):
     """Нативный WidgetButton по шаблону button.json (экспорт пользователя).
     Действие (окно, ссылка, прокрутка…) пользователь выбирает сам в панели кнопки — здесь его не трогаем.
     color_hex: свой цвет кнопки (иначе акцент сайта); radius: скругление всех углов;
     pad: (верх, низ) отступы виджета; size_pad: (верт, гориз) внутренние отступы кнопки.
-    Демо-alert шаблона (js кнопки и формы во встроенном окне) очищается."""
+    Демо-alert шаблона (js кнопки и формы во встроенном окне) очищается.
+    align: «Положение кнопки» (вкладка «Положение») — "left" | "center" (по умолчанию) | "right" | "full"
+    («На всю ширину» родителя; в зеро-контейнере кнопка = ширина слоя). left/full проверены экспортом 12.11.2026."""
     vals = {"contentText": ast(label), "js": ""}
+    if align:
+        if align not in ("left", "center", "right", "full"):
+            raise ValueError("align: left | center | right | full")
+        vals["align_x_all"] = align
     if color_hex:
         vals["btnColor"] = dict(color(color_hex), source="self")
     if radius is not None:
@@ -387,28 +393,65 @@ def _cont(sources):
     return {"datamix": {"cont": V}, "sources": list(sources or [])}
 
 
-def grid(contents, widths=None, base="grid", valign="middle", paddings=None, wrap=None, delimiter=False, pad=None):
-    """«Колонки» (WidgetGrid): до 6 колонок. contents = [[виджеты колонки 1], [колонки 2], …].
-    widths — ширины колонок в % (сумма ≈ 100); по умолчанию поровну. valign: top|middle|bottom.
-    wrap — переносить колонки на планшете/телефоне; paddings — отступ между колонками (px); delimiter — линия между ними."""
+def grid(contents, widths=None, base="grid", valign="middle", paddings=None, wrap=None, delimiter=False, pad=None,
+         px=None, wrap_sm=None, wrap_md=None, delimiter_width=None, delimiter_style=None, delimiter_opacity=None,
+         delimiter_color=None):
+    """«Колонки» (WidgetGrid, глава 17): 2–6 колонок (1 импортируется и работает, но в панели её нет).
+    contents = [[виджеты колонки 1], [колонки 2], …].
+    widths — ширины в % (сумма должна быть 100: при меньшей сумме по бокам остаются пустые поля, ряд центрируется);
+      по умолчанию поровну.
+    px — режим «В пикселях»: список ширин в px, ровно один элемент None — колонка, которая тянется на остаток
+      (`pxwide`). Пример: px=[200, None, 150]. widths тогда не нужен.
+    valign: top|middle|bottom. paddings — отступ между колонками: только 0, 10, 20, 30, 40 (у других значений нет CSS,
+      на сайте получается 20). Отступ только горизонтальный: после переноса колонки идут вплотную друг под другом.
+    wrap / wrap_sm / wrap_md — переносить колонки в столбик на телефоне / планшете / ноутбуке. Флажки не наследуются:
+      каждое устройство включается отдельно. На десктопе перенести нельзя.
+    delimiter — вертикальная линия между колонками (после переноса скрывается); delimiter_width 0–5 px,
+      delimiter_style solid|dotted|dashed|double, delimiter_opacity 0–1, delimiter_color — color(...)."""
     w = widget(base)
     n = len(contents)
     if not 1 <= n <= 6:
         raise ValueError("колонок от 1 до 6")
-    widths = list(widths or [100 / n] * n)
-    if len(widths) != n:
-        raise ValueError("widths и contents разной длины")
     d = w["data"]
-    d["grid"] = [{"show": i < n, "width": widths[i] if i < n else 25, "pxwidth": 50} for i in range(6)]
-    d["conts"] = [_cont(contents[i] if i < n else []) for i in range(6)]
     v = d["settings"]["vals"]
+    if px is not None:
+        if len(px) != n or [x is None for x in px].count(True) != 1:
+            raise ValueError("px: по ширине на колонку и ровно одна None (тянущаяся колонка)")
+        v["measure"] = "px"
+        v["pxwide"] = px.index(None)
+        widths = widths or [100 / n] * n
+        d["grid"] = [{"show": i < n, "width": widths[i] if i < n else 25,
+                      "pxwidth": (px[i] or 50) if i < n else 50} for i in range(6)]
+    else:
+        widths = list(widths or [100 / n] * n)
+        if len(widths) != n:
+            raise ValueError("widths и contents разной длины")
+        if abs(sum(widths) - 100) > 0.5:
+            raise ValueError(f"сумма widths = {sum(widths)}, нужно 100")
+        v["measure"] = "%"
+        d["grid"] = [{"show": i < n, "width": widths[i] if i < n else 25, "pxwidth": 50} for i in range(6)]
+    d["conts"] = [_cont(contents[i] if i < n else []) for i in range(6)]
     v["colsCount"] = n
     v["valign"] = valign
     if paddings is not None:
+        if paddings not in (0, 10, 20, 30, 40):
+            raise ValueError("paddings: только 0, 10, 20, 30, 40")
         v["paddings"] = paddings
     if wrap is not None:
         v["wrap"] = wrap
+    if wrap_sm is not None:
+        v["smwrap"] = wrap_sm
+    if wrap_md is not None:
+        v["mdwrap"] = wrap_md
     v["delimiterEnable"] = delimiter
+    if delimiter_width is not None:
+        v["delimiterWidth"] = delimiter_width
+    if delimiter_style is not None:
+        v["delimiterStyle"] = delimiter_style
+    if delimiter_opacity is not None:
+        v["delimiterOpacity"] = delimiter_opacity
+    if delimiter_color is not None:
+        v["delimiterColor"] = delimiter_color
     return w
 
 
@@ -1152,6 +1195,52 @@ def blocks_section(block_widgets, table_id=None, title=None, subtitle=None, cols
     el["data"]["style"]["vals"] = es
     el["data"]["cont"]["sources"] = list(block_widgets)
     return s
+
+
+def blocks_set(blocks, table_id=None, cols=(2, None, None, None), gap=(10, 10), valign="top", halign="left",
+               stretch=False, top=None, bottom=None, card_bg=None, card_radius=None, card_pad=None,
+               variable="table", empty="", empty_reload=False, filters=None, order=None, limit=6, skip=0,
+               ignore_empty=True, pagination=False):
+    """«Набор блоков» (WidgetElements, меню «Блоки» → «Набор блоков», глава 15) — виджет, а не секция:
+    кладётся в любую секцию, колонку, контейнер зеро-блока.
+    blocks — список блоков, каждый = список виджетов. С table_id используется ТОЛЬКО первый блок (шаблон записи),
+    остальные редактор при подключении выбрасывает. cols — колонок на (lg, md, sm, xs), 1–9, None = как lg.
+    gap — (вертикальный 0–100, горизонтальный 0–50) с шагом 10. top/bottom — виджеты контейнеров над и под блоками
+    («Контейнер сверху/снизу», `cont1`/`cont2`). Запрос — как у blocks_section()."""
+    w = widget("elements")
+    d = w["data"]
+    v = d["settings"]["vals"]
+    v.update({"cols_x_all": cols[0], "cols_x_md": cols[1], "cols_x_sm": cols[2], "cols_x_xs": cols[3],
+              "vpaddings_x_all": gap[0], "hpaddings_x_all": gap[1], "valign": valign, "halign": halign,
+              "stretch": stretch, "empty": empty, "empty_reload": empty_reload,
+              "pagination_enable": bool(pagination),
+              "container_top": bool(top), "container_bottom": bool(bottom)})
+    d["cont1"] = _cont(top or [])
+    d["cont2"] = _cont(bottom or [])
+    d["cells"]["variable"] = variable
+    if table_id:
+        blocks = blocks[:1]
+        d["cells"]["query"] = {"select": "*", "from": table_id,
+                               "where": {"operator": "and", "filters": list(filters or []), "ignore_empty": ignore_empty},
+                               "order": list(order or []), "limit": limit, "skip": skip}
+    else:
+        d["cells"]["query"] = {"limit": limit}
+    proto = d["cells"]["cont"]["sources"][0]
+    els = []
+    for ws in blocks:
+        el = copy.deepcopy(proto)
+        el["uid"] = uid()
+        es = el["data"]["style"]["vals"]
+        if card_pad is not None:
+            es.update({f"pad{s}_x_all": card_pad for s in ("Top", "Bottom", "Left", "Right")})
+        if card_radius is not None:
+            es["borderRadius"] = card_radius
+        if card_bg:
+            es.update({"bgType": "color", "bgColor": dict(color(card_bg), source="self"), "bgColor_Alpha": 1})
+        el["data"]["cont"]["sources"] = list(ws)
+        els.append(el)
+    d["cells"]["cont"]["sources"] = els
+    return w
 
 
 # ---------- проверки ----------
