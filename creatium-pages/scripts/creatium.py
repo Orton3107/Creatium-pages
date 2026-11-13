@@ -180,16 +180,26 @@ def _embeds_data(embeds, sources):
 
 
 def component(name, html, css="", js="", variables=None, tab_list=None, embeds=None, sources=None,
-              cdn=None, style=None, lazy=False):
-    """HTML-компонент (WidgetMetaHtml) — вставляется ВНУТРЬ секции."""
+              cdn=None, style=None, lazy=False, query=None, query_scheme="v0.2", cdn_sequential=False):
+    """HTML-компонент (WidgetMetaHtml) — вставляется ВНУТРЬ секции.
+    cdn — адреса библиотек (каждый кончается ровно на .js или .css, гл. 3); cdn_sequential — скрипты по очереди.
+    query — подключение к таблице (как у section(), гл. 4/11): dict запроса {from, limit, order, where…};
+    в JS придёт const data = {columns, rows}, колонки — из настроек queryfieldone/queryfieldmany.
+    query_scheme — «Формат данных»: "v0.2" (columns[].id) или "v0.1" (columns[].key)."""
     if embeds is None:
         embeds = _auto_embeds(html)
+    s = _settings(name, html, css, js, variables, tab_list, embeds, cdn, lazy)
+    if query:
+        s["vals"]["enable_query"] = True
+        s["vals"]["query_scheme"] = query_scheme
+    if cdn_sequential:
+        s["vals"]["meta_cdn_sequentially"] = True
     return {"uid": uid(), "className": "WidgetMetaHtml", "data": {
         "datamix": dict(WIDGET_DATAMIX),
         "style": {"handlers": "style", "vals": style or {"padTop_x_all": 0, "padBottom_x_all": 0}},
-        "settings": _settings(name, html, css, js, variables, tab_list, embeds, cdn, lazy),
+        "settings": s,
         "state": {}, "embeds": _embeds_data(embeds, sources), "templates": templates(),
-        "cells": {"query": {}, "variable": "table"}}, "redactor": V}
+        "cells": {"query": _query(query) if query else {}, "variable": "table"}}, "redactor": V}
 
 
 def section(name, html, css="", js="", variables=None, tab_list=None, embeds=None, sources=None,
@@ -378,6 +388,161 @@ def button(label, color_hex=None, radius=None, pad=None, size_pad=None, align=No
             w["data"]["settings"]["vals"]["js"] = ""
         w["uid"] = uid()
     return b
+
+
+def link_button(label, size=None, size_md=None, size_sm=None, pad=(0, 0), align="left"):
+    """Нативная кнопка-ссылка (как пункты подвала эталонной страницы, samples/good-page): без заливки и отступов,
+    текст цвета кнопки (акцент сайта), при наведении фон не появляется. Действие и адрес задаёт пользователь в панели.
+    size — размер текста px (textSize / textSizeMd / textSizeSm)."""
+    b = button(label, pad=pad, size_pad=(0, 0), align=align)
+    v = b["data"]["settings"]["vals"]
+    btn_ref = {"btn": {"title": "Цвет кнопки", "link": "data.settings.vals.btnColor"}}
+    v["textColor"] = {"datamix": {"color": V}, "source": "special", "special": "btn", "specials": btn_ref}
+    v["bgColor_Alpha"] = 0
+    v["effectsHoverBgColor_Alpha"] = 0
+    v["effectsActiveBgColor_Alpha"] = 0
+    for k, s in (("textSize", size), ("textSizeMd", size_md), ("textSizeSm", size_sm)):
+        if s is not None:
+            v[k] = s
+    for e in (b["data"].get("modal") or {}).get("embeds", {}).values():  # демо-заголовок и демо-форма окна: −70 КБ
+        if isinstance(e, dict) and "sources" in e:
+            e["sources"] = []
+    return b
+
+
+MENU_MOBILE = r"""{{s}} .mm { display: flex; flex-direction: column; align-items: stretch; }
+{{s}} .mm-burger { display: flex; }
+{{s}} .mm-l1 { display: none; flex-direction: column; align-items: stretch; gap: 0; margin-top: 8px; padding: {{sub_pad}}px;
+  background: {{mob_bg}}; border-radius: {{sub_radius}}px; }
+{{s}} .mm.is-open .mm-l1 { display: flex; }
+{{s}} .mm-l1 > .mm-item + .mm-item { margin-top: {{sub_gap}}px; }
+{{s}} .mm-sub, {{s}} .mm-sub .mm-sub { position: static; min-width: 0; margin: {{sub_gap}}px 0 0; padding: 0 0 0 16px;
+  background: none; box-shadow: none; border-radius: 0; opacity: 1; visibility: visible; transform: none; display: none; }
+{{s}} .mm-sub:before { display: none; }
+{{s}} .mm-item.is-open > .mm-sub { display: block; }
+{{s}} .mm-arrow:before, {{s}} .mm-sub .mm-arrow:before { transform: rotate(45deg) translate(-2px, -2px); }
+{{s}} .mm-item.is-open > .mm-row > .mm-arrow:before { transform: rotate(-135deg) translate(-2px, -2px); }
+"""
+
+MENU_CSS = r"""
+.mm { position: relative; }
+.mm-list, .mm-sub { list-style: none; margin: 0; padding: 0; }
+.mm-l1 { display: flex; flex-wrap: wrap; align-items: center; justify-content: {{align}}; gap: 8px {{gap}}px; }
+.mm-item { position: relative; }
+.mm-row { display: flex; align-items: center; gap: 4px; }
+.mm-row > cr-embed, .mm-row > .cont { flex: 1 1 auto; min-width: 0; }
+.mm-arrow { flex: 0 0 auto; width: 24px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer;
+  color: {{arrow}}; display: inline-flex; align-items: center; justify-content: center; }
+.mm-arrow:before { content: ''; width: 7px; height: 7px; border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor; transform: rotate(45deg) translate(-2px, -2px); transition: transform .2s; }
+.mm-sub { position: absolute; z-index: 50; min-width: {{sub_width}}px; padding: {{sub_pad}}px;
+  background: {{sub_bg}}; border-radius: {{sub_radius}}px;
+  box-shadow: 0 {{sub_shadow/2}}px {{sub_shadow}}px rgba(0, 0, 0, .14);
+  opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .18s, transform .18s, visibility .18s; }
+.mm-sub .mm-item + .mm-item { margin-top: {{sub_gap}}px; }
+.mm-l2 { top: 100%; left: -{{sub_pad}}px; margin-top: 10px; }
+.mm-l2:before { content: ''; position: absolute; left: 0; right: 0; top: -12px; height: 12px; }
+.mm-sub .mm-sub { top: -{{sub_pad}}px; left: 100%; margin-left: {{sub_pad}}px; }
+.mm-sub .mm-sub:before { content: ''; position: absolute; top: 0; bottom: 0; left: -{{sub_pad + 4}}px; width: {{sub_pad + 4}}px; }
+.mm-sub .mm-arrow:before { transform: rotate(-45deg) translate(-1px, -1px); }
+.mm-item.is-open > .mm-sub<% if (trigger == 'hover') { %>, .mm-item:hover > .mm-sub, .mm-item:focus-within > .mm-sub<% } %> {
+  opacity: 1; visibility: visible; transform: none; }
+.mm-burger { display: none; width: 40px; height: 40px; padding: 9px 8px; border: 0; background: none; cursor: pointer;
+  flex-direction: column; justify-content: space-between; margin-left: auto; }
+.mm-burger span { display: block; height: 2px; background: {{arrow}}; border-radius: 2px; transition: transform .2s, opacity .2s; }
+.mm.is-open .mm-burger span:nth-child(1) { transform: translateY(9px) rotate(45deg); }
+.mm.is-open .mm-burger span:nth-child(2) { opacity: 0; }
+.mm.is-open .mm-burger span:nth-child(3) { transform: translateY(-9px) rotate(-45deg); }
+__MOBILE__
+.only-for-editor ~ .mm .mm-sub { position: static; opacity: 1; visibility: visible; transform: none; display: block;
+  margin: 6px 0 0; outline: 1px dashed rgba(127, 127, 127, .5); }
+.only-for-editor ~ .mm .mm-l1 { align-items: flex-start; }
+.only-for-editor ~ .mm .mm-l1 { display: flex; }
+"""
+MENU_CSS = MENU_CSS.replace("__MOBILE__\n", "".join(
+    f"<% if ({cond}) {{ %>\n" + MENU_MOBILE.replace("{{s}}", scr) + "<% } %>\n"
+    for scr, cond in ((".screen-xs", "true"), (".screen-sm", "mobile != 'xs'"), (".screen-md", "mobile == 'md'"))))
+
+MENU_JS = r"""
+var root = el.querySelector('.mm');
+if (!root) return;
+var burger = root.querySelector('.mm-burger');
+function closeAll(except) {
+  root.querySelectorAll('.mm-item.is-open').forEach(function (li) {
+    if (!except || !li.contains(except)) li.classList.remove('is-open');
+  });
+}
+root.querySelectorAll('.mm-arrow').forEach(function (btn) {
+  btn.addEventListener('click', function (e) {
+    e.preventDefault(); e.stopPropagation();
+    var li = btn.closest('.mm-item');
+    var open = !li.classList.contains('is-open');
+    li.parentNode.querySelectorAll(':scope > .mm-item.is-open').forEach(function (s) { if (s !== li) s.classList.remove('is-open'); });
+    li.classList.toggle('is-open', open);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+});
+if (burger) burger.addEventListener('click', function (e) {
+  e.stopPropagation();
+  var open = !root.classList.contains('is-open');
+  root.classList.toggle('is-open', open);
+  burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+});
+document.addEventListener('click', function (e) { if (!root.contains(e.target)) { closeAll(); root.classList.remove('is-open'); } });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeAll(); root.classList.remove('is-open'); } });
+"""
+
+
+def multilevel_menu(tree, size=15, sub_size=None, name="Многоуровневое меню"):
+    """Многоуровневое меню (HTML-компонент) из нативных кнопок-ссылок: каждый пункт — link_button() в своём слоте
+    (m1, m1_2, m1_2_1 …), код даёт только раскладку, выпадающие панели, стрелки и бургер.
+    tree = [("Главная", None), ("Услуги", [("Дизайн", [("Логотипы", None)]), ("Сайты", None)]), …] — глубина любая;
+    2-й уровень выпадает вниз, 3-й и глубже — вбок. Адреса пунктов пользователь задаёт в панели каждой кнопки.
+    В редакторе все подменю раскрыты пунктиром (флажок «Показать подменю в редакторе»), на сайте скрыты."""
+    sub_size = sub_size or max(size - 1, 12)
+    sources, names = {}, []
+
+    def build(items, prefix, level):
+        out = []
+        for i, (label, children) in enumerate(items, 1):
+            slot = f"{prefix}{i}"
+            names.append(slot)
+            sources[slot] = [link_button(label, size=size if level == 1 else sub_size)]
+            sub = ""
+            if children:
+                sub = (f'\n<ul class="mm-sub mm-l{level + 1}">' + build(children, slot + "_", level + 1) + "\n</ul>")
+            arrow = '<button class="mm-arrow" type="button" aria-label="Подменю" aria-expanded="false"></button>' \
+                if children else ""
+            cs = "colorside=\"sub_bg.colorside()\" " if level > 1 else ""
+            out.append(f'\n<li class="mm-item{" has-sub" if children else ""}"><div class="mm-row">'
+                       f'<cr-embed name="{slot}" {cs}></cr-embed>{arrow}</div>{sub}</li>')
+        return "".join(out)
+
+    items_html = build(tree, "m", 1)
+    html = ('<% if (edit_open) { %><div class="only-for-editor"></div><% } %>\n'
+            '<nav class="mm" aria-label="Меню">\n'
+            '<button class="mm-burger" type="button" aria-label="Открыть меню" aria-expanded="false">'
+            '<span></span><span></span><span></span></button>\n'
+            f'<ul class="mm-list mm-l1">{items_html}\n</ul>\n</nav>')
+    variables = [
+        var("align", "Выравнивание пунктов", "btngroup", "flex-start", values={"flex-start": "Слева", "center": "По центру", "flex-end": "Справа"}),
+        var("gap", "Расстояние между пунктами (px)", "number", 28, min=0, max=120),
+        var("arrow", "Цвет стрелок и бургера", "color", color("#333333")),
+        var("trigger", "Открывать подменю на компьютере", "btngroup", "hover", values={"hover": "Наведением", "click": "Кликом по стрелке"}),
+        var("mobile", "Мобильное меню (бургер) на", "select", "sm",
+            values={"xs": "Телефоне", "sm": "Телефоне и планшете", "md": "Телефоне, планшете и ноутбуке"}),
+        var("edit_open", "Показать подменю в редакторе", "checkbox", True),
+        var("sub_bg", "Фон подменю", "color", color("#ffffff"), tab="sub"),
+        var("sub_width", "Мин. ширина подменю (px)", "number", 220, tab="sub", min=120, max=500),
+        var("sub_pad", "Внутренний отступ подменю (px)", "number", 16, tab="sub", min=0, max=60),
+        var("sub_gap", "Расстояние между пунктами подменю (px)", "number", 10, tab="sub", min=0, max=40),
+        var("sub_radius", "Скругление (px)", "number", 10, tab="sub", min=0, max=40),
+        var("sub_shadow", "Тень (px)", "number", 24, tab="sub", min=0, max=80),
+        var("mob_bg", "Фон мобильного меню", "color", color("#ffffff"), tab="sub"),
+    ]
+    return component(name, html, MENU_CSS, MENU_JS, variables=variables,
+                     tab_list=panel_tabs(("main", "Меню"), ("sub", "Подменю")),
+                     embeds=slots(*names), sources=sources)
 
 
 # ---------- нативные виджеты-контейнеры: колонки, блоки, спойлеры, вкладки, слайдеры, меню, видео (глава 17) ----------
@@ -1383,6 +1548,13 @@ def _zero_eff_axis(L, bp):
     return (L.get(_zero_src(L, bp, "axis")) or {}).get("axis") or {}
 
 
+# Имена, которые шаблонизатор знает сам (проверено 13.11.2026): JS-встроенные, lodash `_`, jQuery `$`, `window`,
+# переменные шаблона `state` и `obj` (объект всех переменных — внутри <% %>).
+TEMPLATE_GLOBALS = {"Math", "JSON", "Array", "Object", "String", "Number", "Boolean", "Date", "parseInt", "parseFloat",
+                    "isNaN", "encodeURIComponent", "decodeURIComponent", "typeof", "true", "false", "null",
+                    "undefined", "new", "window", "state", "obj", "$"}
+
+
 def lint(obj, top=None):
     """Возвращает список предупреждений; при ошибках бросает LintError."""
     errors, warns = [], []
@@ -1420,11 +1592,17 @@ def lint(obj, top=None):
             if code.count("<%") != code.count("%>"):
                 errors.append(f"{where}: {kind}: несбалансированные <% %>")
         macros = {v["macros"] for v in vals.get("variables", []) if "macros" in v}
+        for u in vals.get("meta_cdn") or []:
+            u = (u or "").strip()
+            if u and u.split(".")[-1] not in ("js", "css"):
+                errors.append(f"{where}: CDN «{u}» должен кончаться ровно на .js или .css (без ?параметров) — иначе файл не загрузится и JS компонента не запустится")
+        if any(v.get("type") == "scenariopicker" for v in vals.get("variables", [])):
+            warns.append(f"{where}: настройка scenariopicker — заглушка: сценарии в этом редакторе не создаются (другой продукт)")
         for kind, code in (("html", html), ("css", css)):
             for expr in re.findall(r"\{\{(.*?)\}\}", code, re.S):
                 ident = re.match(r"\s*([A-Za-z_]\w*)", expr)
                 if ident and ident.group(1) not in macros and not ident.group(1).startswith("_") \
-                        and ident.group(1) not in ("Math", "true", "false", "null") and cls != "WidgetForm2":
+                        and ident.group(1) not in TEMPLATE_GLOBALS and cls != "WidgetForm2":
                     warns.append(f"{where}: {kind}: {{{{{expr.strip()}}}}} — нет настройки «{ident.group(1)}»")
         for v in vals.get("variables", []):
             if v.get("useInJs") is False and v.get("macros") and ("params." + v["macros"]) in js:
