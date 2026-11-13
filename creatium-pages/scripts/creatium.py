@@ -808,6 +808,93 @@ def lead_form(fields_component, form_name="Заявка с сайта", form_id=
     return f
 
 
+# ---------- форма-фильтр каталога (глава 45 справочника) ----------
+# Стандартная форма с «Действие формы: Фильтр» не создаёт заявку: при отправке она переходит по адресу
+# и дописывает к нему ?<переменная>=<значение> полей. Блоки таблицы читают эти параметры фильтрами
+# tfilter(..., url_param("<переменная>")), поля — «Предзаполнение» из той же переменной адресной строки.
+FIELD_KINDS = {"select": "fieldselect", "text": "fieldtext", "number": "fieldnumber", "slider": "fieldslider",
+               "checkboxes": "fieldcheckboxlist", "radio": "fieldradiolist", "hidden": "fieldhidden"}
+
+
+def _renew_uids(node):
+    if isinstance(node, dict):
+        if "uid" in node:
+            node["uid"] = uid()
+        for v in node.values():
+            _renew_uids(v)
+    elif isinstance(node, list):
+        for v in node:
+            _renew_uids(v)
+    return node
+
+
+def form_field(kind, label, var, options=None, prefill=True, required=False, hide_label=False, field_id="",
+               empty_text="", min=None, max=None, step=None):
+    """Штатное поле формы (WidgetField) для формы-фильтра. kind: select | text | number | slider | checkboxes |
+    radio | hidden. var — имя параметра адресной строки (латиница, цифры, _; с буквы).
+    - Списки (select/radio/checkboxes): var пишется в «Имя второй переменной (текстовой)» (`variable2`) — в адрес
+      уходит ТЕКСТ варианта (?kind=Баня). «Имя переменной» (`variable`) у списков — номер варианта 0,1,2 (для
+      калькулятора), для фильтра по тексту колонки не годится. options — тексты вариантов.
+    - text/number/slider/hidden: var — «Имя переменной» (`variable`).
+    - Числа фильтра лучше делать kind="text": пустое текстовое поле не попадает в адрес («Удалять пустые
+      параметры»), а «Количество» (number) отправляет 0 → фильтр «цена ≤ 0» прячет все записи (проверено 13.11.2026).
+    - checkboxes: отмеченные уходят одним параметром «Брус, Кирпич» → в блоках условие «Один из вариантов».
+    - radio: повторный клик снимает выбор. slider: min/max/step; значение уходит всегда (с min), годится для «от».
+    - Повторная отправка ДОПИСЫВАЕТ параметры к адресу, сервер берёт последнее значение; очищенное поле
+      уходит как «имя=» и снимает свой фильтр (всё проверено 13.11.2026, гл. 45).
+    prefill=True — «Предзаполнение» → «Адресная строка» с той же переменной: после перехода поле показывает
+    выбранное значение (на сайте применяется, когда форма инициализируется — с задержкой, лениво).
+    empty_text — у select «Текст пустого варианта» (`select_text`, например «Любой»): у этого варианта value
+    пустое, поэтому он не попадает в адрес и фильтр не действует (проверено)."""
+    if kind not in FIELD_KINDS:
+        raise ValueError(f"kind: {', '.join(FIELD_KINDS)}")
+    f = _renew_uids(widget(FIELD_KINDS[kind]))
+    v = f["data"]["settings"]["vals"]
+    v.update({"text": label, "required": required, "hidename": hide_label, "id": field_id})
+    if kind in ("select", "radio", "checkboxes"):
+        v["variable"], v["variable2"] = "", var
+        if kind == "select":
+            v["select_text"] = empty_text
+        if options:
+            tpl = {k: x for k, x in v["list"][0].items()}
+            v["list"] = [dict(copy.deepcopy(tpl), text=o, value=i, name=f"Вариант {i + 1}")
+                         for i, o in enumerate(options)]
+            if kind != "select":
+                f["data"]["value"][v["type"]] = [False] * len(options)
+    else:
+        v["variable"], v["variable2"] = var, ""
+    for k, x in (("min", min), ("max", max), ("step", step)):
+        if x is not None:
+            v[k] = str(x)  # в шаблоне строки
+    if kind == "slider" and min is not None:
+        f["data"]["value"]["slider"] = str(min)
+    v["prefill_enable"] = bool(prefill)
+    v["prefill"] = {"datamix": {"ast": V}, "children": [url_param(var)] if prefill else []}
+    return f
+
+
+def filter_form(fields, title="Фильтр", button_label="Показать", url="", form_id="catalog-filter",
+                urlauto=True, urlclean=True):
+    """Стандартная форма Креатиума с действием «Фильтр» (не заявка — исключение из правила «формы в заявки»).
+    fields — form_field(...). url — «Адрес для перенаправления»: "" = остаться на текущей странице (параметры
+    дописываются к её текущему адресу), иначе путь страницы каталога ("/catalog"). Шаблонный `/thankyou`
+    здесь не подходит. urlauto — «Добавлять к адресу значения переменных из полей»; urlclean — «Удалять из адреса
+    пустые параметры». Проверено на предпросмотре 13.11.2026 (глава 45)."""
+    f = _renew_uids(widget("form"))
+    v = f["data"]["settings"]["vals"]
+    v.update({"action": "filter", "url": ast(url), "urlauto": urlauto, "urlclean": urlclean, "js": "",
+              "addhtml": "", "align": "full", "formname": ast(title or "Фильтр")})
+    f["data"]["style"]["vals"]["id"] = ast(form_id)
+    src = f["data"]["slides"][0]["cont"]["sources"]
+    head, btn = src[0], src[-1]
+    btn["data"]["settings"]["vals"]["contentText"] = ast(button_label)
+    btn["data"]["settings"]["vals"]["js"] = ""
+    head["data"]["text"]["html"]["children"] = [{"type": "Code", "code": f"<strong>{title}</strong>"}] if title else []
+    f["data"]["slides"][0]["cont"]["sources"] = ([head] if title else []) + list(fields) + [btn]
+    f["data"]["current"] = 0
+    return f
+
+
 # ---------- зеро-блоки (глава 14 справочника) ----------
 # Шаблоны — assets/zero.json: экспорты пользователя + встроенные шаблоны редактора (Sources.layers).
 # Холст (измерено в редакторе): lg 1200, md 960, sm 720 (планшет), xs 320 px — не ширины контента сайта
